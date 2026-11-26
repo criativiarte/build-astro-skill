@@ -17,7 +17,7 @@ const { title, description, heading = title, intro, posts, activeTag } = Astro.p
 ---
 
 <Layout {title} {description}>
-  <Container class="space-y-6 py-16 md:py-20">
+  <Container class="mx-auto w-17/20 max-w-7xl space-y-6 py-16 md:py-20">
     <h1 class="heading-1">{heading}</h1>
     {intro && <p class="max-w-reading text-body">{intro}</p>}
     <PostGrid posts={posts} activeTag={activeTag} />

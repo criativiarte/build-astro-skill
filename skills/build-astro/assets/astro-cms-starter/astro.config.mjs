@@ -6,9 +6,30 @@ import icon from 'astro-icon';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { SITE_DESCRIPTION, SITE_TITLE } from './src/consts';
 
+// Preencha com a URL pública confirmada. Para preview sem domínio, informe
+// ASTRO_PREVIEW_ORIGIN com a origem local real; não publique esse build.
+const publicSite = '';
+const previewOrigin = process.env.ASTRO_PREVIEW_ORIGIN?.trim();
+const site = publicSite.trim() || previewOrigin;
+const missing = [];
+if (!SITE_TITLE.trim()) missing.push('SITE_TITLE em src/consts.ts');
+if (!SITE_DESCRIPTION.trim()) missing.push('SITE_DESCRIPTION em src/consts.ts');
+if (!site) missing.push('publicSite em astro.config.mjs (ou ASTRO_PREVIEW_ORIGIN para preview)');
+if (missing.length) {
+  throw new Error(`Preencha a configuração do site: ${missing.join('; ')}.`);
+}
+if (!site || !URL.canParse(site) || !['http:', 'https:'].includes(new URL(site).protocol)) {
+  throw new Error('A URL do site precisa ser absoluta e usar HTTP ou HTTPS.');
+}
+if (!publicSite.trim()) {
+  const preview = new URL(site);
+  if (preview.origin !== site.replace(/\/$/, '') || !['localhost', '127.0.0.1', '[::1]'].includes(preview.hostname)) {
+    throw new Error('ASTRO_PREVIEW_ORIGIN deve ser a origem local do preview, sem caminho.');
+  }
+}
+
 export default defineConfig({
-  // Troque pela URL pública do site antes do deploy.
-  site: "https://seu-dominio.com",
+  site,
   fonts: [
     {
       provider: fontProviders.google(),

@@ -14,7 +14,6 @@
   --color-inverse: #fff;
   --radius-md: 0.5rem;
   --radius-lg: 0.75rem;
-  --container-site: 64rem;
   --container-reading: 48rem;
   --shadow-panel: 0 4px 16px rgb(0 0 0 / 4%);
   --shadow-tooltip: 0 4px 24px rgb(0 0 0 / 4%);
@@ -66,10 +65,6 @@
 }
 
 @layer components {
-  .site-container {
-    @apply mx-auto w-9/10 max-w-site;
-  }
-
   .heading-base,
   .heading-1,
   .heading-2,

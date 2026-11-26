@@ -40,6 +40,8 @@ Destino: neste projeto
 
 Para um site novo, a skill usa a [base Astro CMS incluída no pacote](skills/build-astro/assets/astro-cms-starter), com geração estática, Sveltia CMS e SEO. O código, as configurações e o lockfile da base já vêm instalados com a skill. Posts e tags são exemplos que podem ser substituídos por coleções adequadas ao site, como projetos, serviços ou eventos.
 
+A identidade do site e a URL pública começam vazias no starter. A skill preenche os dados que puder confirmar; se o domínio ainda não existir, pode verificar o site com uma origem local, sem tratá-lo como pronto para publicação. A conexão Git do CMS requer um repositório editorial confirmado.
+
 ## O que esperar
 
 - Sites criados com o template seguem a mesma organização de páginas, layouts, componentes, assets, estilos e coleções. As versões do lockfile, os contratos do CMS e os comandos de validação vêm da base. [Convenções do template](skills/build-astro/references/astro-cms-template.md)

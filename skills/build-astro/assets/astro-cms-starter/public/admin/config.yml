@@ -1,9 +1,9 @@
 backend:
   name: github
   auth_methods: [token]
-  # Troque pelo owner/repositório real, exemplo:
-  repo: "usuario-ou-org/nome-do-repositorio"
-  # Troque pela branch usada para publicar o site, exemplo:
+  # Obrigatório para conectar o CMS. Preencha com o repositório editorial confirmado, no formato owner/repo.
+  repo: ""
+  # Sugestão: main. Confirme a branch editorial antes de habilitar a conexão.
   branch: "main"
   commit_messages:
     create: "chore(cms): cria {{path}}"
@@ -14,7 +14,7 @@ backend:
 
 # Sem site_url, o link para o site usa a origem do painel.
 # Defina site_url se precisar apontar para uma origem pública diferente.
-# Título do CMS no login e na aba do navegador após o carregamento. Troque pelo título do site antes do deploy:
+# Sugestão de formato para o título do painel. Substitua pelo nome real do site ou omita para usar o padrão do CMS.
 app_title: "Painel | Título do Site"
 
 logo:
