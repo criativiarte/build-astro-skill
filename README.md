@@ -4,7 +4,7 @@ Skill para o Codex implementar designs do Figma em Astro. Use em sites novos ou 
 
 ## Instalação
 
-Você precisa do Codex com suporte a skills, de acesso ao projeto de destino e de permissão para consultar o design. Para ler o Figma, conecte o plugin oficial no Codex. O MCP remoto também está disponível no plano Starter, com cota de leitura. [Configuração do Figma no Codex](https://help.figma.com/hc/en-us/articles/39888629089175-Codex-and-Figma-Set-up-the-MCP-server)
+Você precisa do Codex com suporte a skills, de acesso ao projeto de destino e de permissão para consultar o design. Com Computer Use, a skill inspeciona o Figma pela interface, sem usar a cota do MCP. Se já tiver os frames e assets exportados, você pode fornecê-los diretamente. [Guia de inspeção do Figma](https://help.figma.com/hc/en-us/articles/22012921621015-Guide-to-inspecting)
 
 Abra a [pasta da skill](skills/build-astro) no GitHub, copie a URL da pasta e use-a no Codex:
 

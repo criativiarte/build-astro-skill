@@ -4,7 +4,7 @@ Trabalhe sem subagentes para um ajuste localizado, quando as etapas forem sequen
 
 ## Antes de dividir
 
-- O agente principal consulta o Figma, reaproveita as leituras e projeta a composição compartilhada. Registre o mapa mínimo de rotas, seções, componentes reutilizáveis, tokens e contratos de dados. Entregue aos subagentes apenas os recortes, assets autorizados e decisões de que precisem, sem replicar consultas ao MCP.
+- O agente principal coleta as referências do Figma uma vez e projeta a composição compartilhada. Registre o mapa mínimo de rotas, seções, componentes reutilizáveis, tokens e contratos de dados. Entregue aos subagentes apenas os recortes, medições, assets autorizados e decisões de que precisem, sem repetir a inspeção.
 - Defina um único responsável por arquivo. Mantenha com o agente principal os elementos transversais, como layout, navegação, tokens globais, manifesto, lockfile e configuração Astro. Combine imports, props e formatos de dados antes de paralelizar tarefas que dependam deles. Se o contrato ainda estiver aberto, resolva-o primeiro.
 
 ## Escolher modelo, contexto e esforço
