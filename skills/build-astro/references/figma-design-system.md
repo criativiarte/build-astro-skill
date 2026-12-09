@@ -2,15 +2,22 @@
 
 ## Obter o design com acesso autorizado
 
-1. Reaproveite frames, SVGs, imagens e dados exportados já fornecidos. Se houver apenas um link ou lacunas nesses materiais, abra o Figma em uma sessão autorizada via Computer Use, seguindo as instruções da ferramenta disponível. Use o modo Design e o painel de propriedades quando acessível; não exija Dev Mode, um token, o MCP ou a REST API. Não edite nem altere o compartilhamento do arquivo. Use MCP somente se o desenvolvedor solicitar esse caminho e siga as instruções oficiais aplicáveis à ferramenta chamada. [Inspeção no Figma](https://help.figma.com/hc/en-us/articles/22012921621015-Guide-to-inspecting)
-2. Para links de frame, comece pelo `node-id` indicado. Para links de arquivo, faça um inventário visual das páginas e frames relevantes antes de inspecionar camadas. Agrupe por rota, viewport e estado. Capture os frames e reúna os assets necessários de uma vez, preferindo exportar camadas individuais para logos, ícones e imagens. Reaproveite o material coletado na implementação e na revisão.
-3. Se a interface estiver indisponível ou o arquivo exigir acesso, prossiga com o material autorizado que já tiver. Só peça acesso ou uma exportação específica se faltar evidência essencial. Informe as lacunas que afetarem a fidelidade; não tome uma tela de login ou um preview incompleto como o design.
+1. Reaproveite o material autorizado já fornecido ou claramente associado ao projeto em `.figma/`. Leia [Exportações Framelink](framelink.md) para pacotes desse formato e [Pacotes figspec](figspec.md) para exportações figspec já existentes. Se o material cobrir o escopo, não reabra o Figma nem peça o link.
+2. Com só o link, use uma sessão autorizada via Computer Use. Em implementação, siga a [escolha e preparação do Framelink](framelink.md#escolher-e-preparar-o-fluxo). Em revisão somente leitura, reaproveite o que já estiver disponível ou inspecione pela interface, sem oferecer instalação. Para links de frame, comece pelo `node-id`; para links de arquivo, inventarie os frames relevantes por rota, viewport e estado. Não edite nem altere o compartilhamento.
+3. Se o usuário escolher ou pedir explicitamente o **Figma MCP**, use a integração oficial disponível em modo leitura. Siga as instruções das ferramentas, incluindo a skill oficial `figma-design-to-code` antes de chamar `get_design_context`. Consulte só os frames relevantes, reaproveite os resultados e, se faltar acesso ou cota, pare as chamadas e use o material já disponível e a inspeção direta para completar o necessário. Não instale nem configure MCP automaticamente.
+4. Na inspeção direta, use o modo Design para ler propriedades, capturar frames e exportar assets individuais quando permitido. Use esse caminho como fallback ou para preencher lacunas; não exija Dev Mode, token, MCP ou REST API. [Inspeção no Figma](https://help.figma.com/hc/en-us/articles/22012921621015-Guide-to-inspecting)
+5. Se faltar acesso ou evidência essencial, avance no que for independente e peça só o acesso ou material necessário. Informe as lacunas que afetarem a fidelidade; não tome uma tela de login ou um preview incompleto como o design.
 
 ## Medir e inferir
 
 - Confirme no painel as dimensões dos frames, margens, espaçamentos recorrentes, largura de colunas e tamanhos e entrelinhas do texto quando estiverem disponíveis. Inspecione exemplos representativos de cada padrão em vez de medir cada camada repetida.
 - Se só houver imagem, prefira um frame exportado a 1× ou use uma dimensão conhecida do mesmo frame para calibrar. Exemplo: se um frame de 1440 aparece com 720 px na captura, um vão de 12 px na imagem representa aproximadamente 24 unidades do design, se a escala for uniforme. Não trate pixels de uma captura com zoom desconhecido como unidades do design. Sem âncora confiável, estime proporções, alinhamentos e ritmo em vez de inventar medidas exatas.
 - Compare desktop e mobile para distinguir medidas fixas de proporções fluidas. Derive os breakpoints e reutilize tokens que preservem o desenho. Trate valores inferidos como estimativas: compare o preview na largura conhecida do frame (ou num viewport representativo se ela for desconhecida) e ajuste só onde houver diferença relevante. No resumo, indique as estimativas ou lacunas que afetaram o resultado.
+
+## Preparar os recortes do design
+
+- Se houver vários frames ou delegação, o agente principal cria uma única lista de rotas com os IDs e larguras lógicas dos frames, estados, caminhos das capturas e assets e componentes compartilhados. Registre só as medidas que influenciam a implementação e marque as inferidas.
+- Quando a fonte for JSON, extraia esse índice localmente e recorte as subárvores por ID. Compartilhe caminhos e apenas o recorte de cada tarefa; não replique o ZIP, a árvore inteira nem todas as capturas no contexto. Para ajuste localizado, basta a evidência da parte afetada. Não crie um artefato a versionar só para esse índice.
 
 ## Traduzir para o projeto
 

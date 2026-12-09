@@ -1,11 +1,11 @@
 # Divisão do trabalho
 
-Trabalhe sem subagentes para um ajuste localizado, quando as etapas forem sequenciais ou quando os subagentes não estiverem disponíveis. Delegue quando houver frentes que possam avançar sem disputar arquivos ou quando uma revisão independente puder detectar regressões relevantes. Selecione apenas as frentes necessárias.
+Comece sem subagentes. Acione um por vez, salvo quando frentes substanciais puderem avançar de fato em paralelo, sem disputar arquivos, ou quando houver riscos distintos que justifiquem revisões independentes. Se o custo de explicar, duplicar leituras e integrar superar o trabalho separado, não delegue. Faça ajustes localizados e etapas sequenciais com o agente principal.
 
 ## Antes de dividir
 
-- O agente principal coleta as referências do Figma uma vez e projeta a composição compartilhada. Registre o mapa mínimo de rotas, seções, componentes reutilizáveis, tokens e contratos de dados. Entregue aos subagentes apenas os recortes, medições, assets autorizados e decisões de que precisem, sem repetir a inspeção.
-- Defina um único responsável por arquivo. Mantenha com o agente principal os elementos transversais, como layout, navegação, tokens globais, manifesto, lockfile e configuração Astro. Combine imports, props e formatos de dados antes de paralelizar tarefas que dependam deles. Se o contrato ainda estiver aberto, resolva-o primeiro.
+- O principal coleta o design uma vez, prepara os recortes e define o que é compartilhado. Reserve a sessão de Figma, as instalações, o Git, o build e o preview integrados para o principal. Não peça a subagentes que exportem o mesmo arquivo, instalem dependências, gerenciem o índice Git ou iniciem previews concorrentes.
+- Defina um único responsável por arquivo. Mantenha layout, navegação, tokens globais, manifesto, lockfile e configuração Astro com o principal. Combine imports, props e formatos de dados antes de paralelizar. Se um contrato estiver aberto, resolva-o primeiro.
 
 ## Escolher modelo, contexto e esforço
 
@@ -21,8 +21,8 @@ Use o modelo geral da sessão para planejamento e implementação de rotina. Res
 
 Acione só a revisão que corresponda ao risco; use as duas em paralelo apenas quando ambos os riscos justificarem revisão independente. Revisores trabalham sem editar e entregam apenas achados verificáveis e a menor correção útil. Compartilhe as capturas e os resultados dos checks já executados. Não repita o build por revisor; após correções, rode novamente só as verificações afetadas.
 
-Quando a ferramenta oferecer esses controles, use o esforço indicado e parta sem histórico para tarefas delimitadas (como `fork_turns: "none"` no Codex), enviando destino, arquivos permitidos, referências e critérios de aceite. Inclua histórico apenas quando o recorte não contiver decisões essenciais. Sem ajuste de esforço, use o padrão da ferramenta. Não peça ao desenvolvedor que monte a equipe ou escolha os níveis.
+Quando a ferramenta permitir, parta sem histórico para tarefas delimitadas. Passe um briefing curto: **resultado esperado → arquivos permitidos → contratos e evidências → critérios de aceite → formato de retorno**. Envie capturas só a quem precise conferir o visual; envie diffs e contratos à revisão estrutural. Compartilhe decisões essenciais no briefing em vez de encaminhar toda a conversa. Sem controles de modelo ou esforço, use o padrão da sessão.
 
 Por exemplo, duas páginas com o mesmo cabeçalho podem ser implementadas em paralelo depois de combinar como vão usar o layout e os componentes comuns. Um ajuste isolado no hero fica com o agente principal.
 
-Peça a cada subagente os arquivos alterados, as verificações realizadas e os bloqueios. O agente principal revisa o diff integrado para detectar variantes duplicadas e incompatibilidades, executa a validação final no projeto e conduz a oferta de Lighthouse conforme a skill.
+Peça a implementadores os arquivos alterados, os checks pertinentes e os bloqueios. Peça a revisores somente achados com localização, evidência, impacto e menor correção; aceite “sem achados” se for o resultado. Reaproveite o mesmo implementador para uma correção que dependa do contexto que ele já tem. O principal revisa o diff integrado, executa a validação final e conduz a oferta de Lighthouse.

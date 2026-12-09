@@ -4,7 +4,7 @@ Skill para o Codex implementar designs do Figma em Astro. Use em sites novos ou 
 
 ## Instalação
 
-Você precisa do Codex com suporte a skills, de acesso ao projeto de destino e de permissão para consultar o design. Com Computer Use, a skill inspeciona o Figma pela interface, sem usar a cota do MCP. Se já tiver os frames e assets exportados, você pode fornecê-los diretamente. [Guia de inspeção do Figma](https://help.figma.com/hc/en-us/articles/22012921621015-Guide-to-inspecting)
+Você precisa do Codex com suporte a skills, de acesso ao projeto de destino e de permissão para consultar o design. Para agilizar a coleta, você pode instalar o [Framelink Exporter](https://github.com/MiHarsh/Figma-local-MCP#2-install-the-figma-plugin) no Figma. Só o plugin é necessário; não é preciso instalar o servidor MCP. Se o plugin não estiver disponível, a skill usa a interface do Figma via Computer Use.
 
 Abra a [pasta da skill](skills/build-astro) no GitHub, copie a URL da pasta e use-a no Codex:
 
@@ -28,7 +28,11 @@ Para iniciar um site, abra o workspace no Codex e envie:
 $build-astro start
 ```
 
-O Codex pede apenas o link do Figma. Você também pode enviá-lo junto com o comando. A skill usa o design e a base para definir as páginas, os componentes e o conteúdo que vale expor no CMS. Se não houver um destino indicado, o site novo fica em uma pasta dedicada no workspace.
+Se não houver referência de design, o Codex pede o link do Figma. Com o link, recomenda Framelink no Figma Desktop e pergunta como você quer seguir, quando a preferência ainda não estiver definida. Se faltar algum pré-requisito, você pode instalar por conta própria, pedir que o Codex instale o necessário ou negar a instalação. Se negar, o Codex segue pela interface do Figma sem pedir outra confirmação. A escolha aparece num controle interativo quando disponível.
+
+Você também pode fornecer um ZIP ou pasta do Framelink ou figspec. Com um pacote suficiente, a skill usa o JSON e as capturas sem reabrir o Figma. Se não houver um destino indicado, o site novo fica em uma pasta dedicada no workspace.
+
+Se a integração oficial do Figma MCP estiver disponível, você também pode escolhê-la. Ela é opcional e pode consumir a cota de leitura do Figma.
 
 Para adaptar uma página ou seção em um projeto existente, indique diretamente o escopo:
 
@@ -37,6 +41,8 @@ Use $build-astro para implementar a página inicial em Astro.
 Figma: <link do frame com node-id>
 Destino: neste projeto
 ```
+
+Se quiser apenas uma revisão, diga o que deve ser comparado e peça os achados sem alterações.
 
 Para um site novo, a skill usa a [base Astro CMS incluída no pacote](skills/build-astro/assets/astro-cms-starter), com geração estática, Sveltia CMS e SEO. O código, as configurações e o lockfile da base já vêm instalados com a skill. Posts e tags são exemplos que podem ser substituídos por coleções adequadas ao site, como projetos, serviços ou eventos.
 
@@ -47,7 +53,7 @@ A identidade do site e a URL pública começam vazias no starter. A skill preenc
 - Sites criados com o template seguem a mesma organização de páginas, layouts, componentes, assets, estilos e coleções. As versões do lockfile, os contratos do CMS e os comandos de validação vêm da base. [Convenções do template](skills/build-astro/references/astro-cms-template.md)
 - Em um site novo, as coleções refletem o conteúdo que a equipe precisa editar no painel. Layout e elementos fixos continuam em Astro. Um site sem blog fica sem posts de exemplo e sem suas rotas.
 - Em projetos existentes, o design é adaptado à arquitetura atual, incluindo CMS, busca, rotas, componentes, versões e modo de renderização. Migrações entram no escopo quando solicitadas.
-- Quando há frentes independentes, o Codex pode distribuir o trabalho entre subagentes. O agente principal define o que será compartilhado entre as páginas, integra as mudanças e verifica o resultado.
+- O Codex trabalha sem subagentes por padrão. Delega quando há frentes substanciais em paralelo ou quando uma revisão independente pode detectar uma regressão relevante. O agente principal integra e verifica o resultado.
 - A entrega inclui as verificações realizadas e as limitações encontradas. Se o Figma estiver inacessível, você pode fornecer capturas de frames, tokens e assets para viabilizar a implementação.
 
 ### Auditoria Lighthouse
@@ -57,6 +63,8 @@ Depois da implementação e das verificações do projeto, o Codex oferece uma a
 ## Contribuições
 
 Use as Issues para relatar problemas ou sugerir melhorias. Inclua um exemplo de pedido, a stack usada e o comportamento observado. Para enviar um pull request, faça um fork, altere a [skill](skills/build-astro/SKILL.md) ou a referência correspondente e descreva como verificou a mudança.
+
+Para avaliar mudanças de fluxo ou delegação, compare a mesma tarefa antes e depois. Bons casos são uma revisão sem edição, uma mudança visual pontual, um pacote Framelink desktop/mobile e um site com coleção editorial. Registre perguntas extras, leituras repetidas do design, builds duplicados, regressões e tempo. Compare tokens quando a sessão expuser essa métrica. Não inclua designs privados nos exemplos do repositório.
 
 ## Licença
 
