@@ -7,14 +7,14 @@ Depois da implementação e de todas as verificações, se o usuário ainda não
 ## Executar
 
 1. Sirva o build de produção local (`npm run preview` no starter; em SSR, o servidor do adapter) e confirme porta, `base` e status das rotas. Escolha uma ou duas rotas alteradas e representativas, sem login. Outra URL só se o usuário autorizar.
-2. **Pela CLI (padrão):** com Chrome ou Edge instalados, rode para cada rota:
+2. **Pela CLI (padrão):** com Chrome ou Edge instalados, crie a pasta `.lighthouse/` (a CLI não cria a pasta de saída) e rode para cada rota:
 
    ```bash
    npx lighthouse <url> --output=json --output-path=.lighthouse/<rota>-mobile.json --only-categories=performance,accessibility,best-practices,seo --chrome-flags="--headless=new" --quiet
    ```
 
    O perfil padrão é mobile. Para desktop, acrescente `--preset=desktop`. Com só o Edge, defina `CHROME_PATH` para o executável dele. O `npx` baixa o pacote `lighthouse` na primeira vez: respeite a aprovação do agente. Não adicione o pacote ao projeto nem ao CI. Deixe `.lighthouse/` fora do versionamento.
-3. **Pela interface (alternativa):** se a CLI não funcionar e houver controle da interface, abra uma janela privada do navegador habitual do usuário (ou do padrão do sistema), vá à rota, rode **DevTools → Lighthouse** em modo **Navigation**, perfil **Mobile**, e use **Save as JSON**.
+3. **Pela interface (alternativa):** se a CLI não encontrar ou não conseguir abrir o navegador (por exemplo `No Chrome installations found` ou `waiting for dynamic debugging port`) e houver controle da interface, abra uma janela privada do navegador habitual do usuário (ou do padrão do sistema), vá à rota, rode **DevTools → Lighthouse** em modo **Navigation**, perfil **Mobile**, e use **Save as JSON**.
 4. **Sem nenhum dos dois:** informe a etapa bloqueada e peça ao usuário o JSON exportado pelo painel Lighthouse de um navegador compatível.
 
 ## Ler e relatar
