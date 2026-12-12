@@ -1,6 +1,6 @@
 # Divisão do trabalho
 
-Comece sem subagentes. Acione um por vez, salvo quando frentes substanciais puderem avançar de fato em paralelo, sem disputar arquivos, ou quando houver riscos distintos que justifiquem revisões independentes. Se o custo de explicar, duplicar leituras e integrar superar o trabalho separado, não delegue. Faça ajustes localizados e etapas sequenciais com o agente principal.
+Comece sem subagentes. Se o agente não oferecer subagentes ou execução paralela, siga tudo com o agente principal e ignore as partes de delegação. Acione um por vez, salvo quando frentes substanciais puderem avançar de fato em paralelo, sem disputar arquivos, ou quando houver riscos distintos que justifiquem revisões independentes. Se o custo de explicar, duplicar leituras e integrar superar o trabalho separado, não delegue. Faça ajustes localizados e etapas sequenciais com o agente principal.
 
 ## Antes de dividir
 
@@ -9,7 +9,7 @@ Comece sem subagentes. Acione um por vez, salvo quando frentes substanciais pude
 
 ## Escolher modelo, contexto e esforço
 
-Use o modelo geral da sessão para planejamento e implementação de rotina. Reserve um modelo de raciocínio mais capaz e esforço alto para decisões que condicionem várias rotas, componentes compartilhados ou contratos do CMS. O agente principal mantém essas decisões e a integração. Para subagentes, escolha pelas capacidades disponíveis, sem fixar IDs: Sol é um exemplo de modelo geral, Astra de raciocínio mais forte e Terra de análise visual. Se não houver escolha de modelo, use o padrão da sessão.
+Use o modelo geral da sessão para planejamento e implementação de rotina. Reserve um modelo de raciocínio mais capaz e esforço alto para decisões que condicionem várias rotas, componentes compartilhados ou contratos do CMS. O agente principal mantém essas decisões e a integração. Para subagentes, escolha pelas capacidades disponíveis, sem fixar IDs: um modelo geral para implementação, um de raciocínio mais forte para decisões estruturais e um com visão para revisão visual. Se não houver escolha de modelo, use o padrão da sessão.
 
 | Frente | Contexto e escopo | Esforço sugerido |
 | --- | --- | --- |

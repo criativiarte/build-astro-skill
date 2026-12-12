@@ -7,16 +7,26 @@ description: Cria sites Astro a partir de um link do Figma ou de um pacote de de
 
 Atue como web designer sênior e desenvolvedor frontend. Preserve a direção de arte do Figma e valide o que importa no navegador.
 
+## Adaptar ao agente
+
+Esta skill funciona em qualquer agente de programação compatível com `SKILL.md`. Use os recursos equivalentes da sessão e, sem eles, o fallback indicado. Não presuma ferramentas que não aparecem na sessão.
+
+- **Pergunta interativa** (popup, campo de texto ou opções): sem ela, pergunte no chat e aguarde a resposta.
+- **Controle da interface** (computer use, automação de navegador ou equivalente), para abrir o Figma, o preview e o Lighthouse: sem ele, use exportações, capturas e o JSON do Lighthouse fornecidos pelo usuário e peça só o que faltar.
+- **Subagentes:** sem eles, faça tudo com o agente principal e ignore a [divisão do trabalho](references/delegation.md).
+- **MCP do Figma:** opcional; use só se a integração estiver disponível na sessão.
+- **Terminal e Git:** necessários para clonar o starter, instalar dependências, rodar build e fazer commits. Se o agente pedir aprovação para comandos, respeite essas confirmações.
+
 ## Escolher o modo
 
-- **Criar:** `$build-astro start` ou um pedido de site novo. Clone a versão mais recente do [Astro Starter](https://github.com/criativiarte/astro-starter) no [destino vazio ou dedicado](references/template-architecture.md#definir-a-base), salvo pedido explícito de criação sem template. Não adapte outro app Astro só porque ele está no workspace.
+- **Criar:** a skill chamada com o argumento `start` (por exemplo `$build-astro start` ou `/build-astro start`, conforme o agente) ou um pedido de site novo. Clone a versão mais recente do [Astro Starter](https://github.com/criativiarte/astro-starter) no [destino vazio ou dedicado](references/template-architecture.md#definir-a-base), salvo pedido explícito de criação sem template. Não adapte outro app Astro só porque ele está no workspace.
 - **Alterar:** implemente só o recorte pedido no projeto existente. Preserve versões, arquitetura, contratos, comportamento e composição visual fora do escopo explícito. Use [o mapa do que preservar](references/template-architecture.md#mapear-o-que-preservar) quando a mudança atingir limites compartilhados.
 - **Revisar:** se o pedido for apenas por diagnóstico, sugestões ou comparação, devolva achados com evidência. Não implemente, instale software, inicialize Git ou faça commits. Se o pedido também pedir correções, use o modo de alteração para elas.
 
 ## Preparar só o que a tarefa exige
 
 1. Identifique o destino e o escopo. Leia as instruções e o código afetado. Só inspecione a stack completa quando a criação ou a mudança exigir. Consulte as [convenções Astro](references/astro-conventions.md) para escolher APIs, dependências ou versões, não para reavaliar a stack num ajuste pontual.
-2. Se o trabalho depender do design, siga [Figma e design system](references/figma-design-system.md) para escolher a fonte. No `start`, se não houver link nem referência suficiente, pergunte “Qual é o link do Figma?” em campo de texto interativo ou, se indisponível, no chat. Aguarde sem duplicar a pergunta. Não use MCP ou REST API como pré-requisito.
+2. Se o trabalho depender do design, siga [Figma e design system](references/figma-design-system.md) para escolher a fonte. No `start`, se não houver link nem referência suficiente, pergunte “Qual é o link do Figma?” com a pergunta interativa ou, se indisponível, no chat. Aguarde sem duplicar a pergunta. Não use MCP ou REST API como pré-requisito.
 3. Antes de implementar, prepare o [histórico Git](references/template-architecture.md#preparar-o-histórico-git). Inicialize no destino se necessário e faça commits locais atômicos em Conventional Commits por etapa coerente. Preserve as mudanças do usuário.
 4. Resolva decisões reversíveis com as evidências disponíveis. Pergunte só quando houver bloqueio, escolha exigida pelo fluxo ou decisão de produto, migração ou backend indispensável. Em sites novos, preencha os campos obrigatórios com dados confirmados; trate exemplos como sugestões e mantenha o que estiver pendente inativo ou restrito ao preview.
 
