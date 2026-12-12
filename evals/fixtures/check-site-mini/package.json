@@ -1,0 +1,5 @@
+{
+  "name": "check-site-mini",
+  "private": true,
+  "devDependencies": { "@iconify-json/lucide": "1.0.0", "@iconify-json/mdi": "1.0.0" }
+}

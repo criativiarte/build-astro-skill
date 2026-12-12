@@ -7,6 +7,8 @@ Use nos modos Alterar e Revisar.
 - Localize o pacote certo (em monorepos, o que atende à rota pedida) e leia as instruções do projeto (`AGENTS.md`, README, contribuição). Parta de `package.json`, lockfile, configuração do Astro e Node do CI ou da hospedagem. Preserve versões, gerenciador, adapter, CSS e modo de renderização. Migração só quando pedida, consultando os guias de cada versão major.
 - Se o projeto veio do Astro Starter, as convenções de [Starter](starter.md#adaptar-a-fundação) valem também aqui.
 - Antes de uma mudança ampla, rode as verificações existentes para separar falhas preexistentes das novas.
+- Exportações e índices do design vão para `.figma/`. Se o `.gitignore` do projeto não cobrir essa pasta, não a versione (adicione ao índice só os arquivos da tarefa) e mencione isso na entrega, sem editar o `.gitignore` fora do pedido.
+- O `check-site.mjs` foi feito para o starter: num projeto que não veio dele, use só os achados que se aplicam (`<img>` cru, assets sem uso, valores soltos).
 
 ## Mapear o que preservar
 

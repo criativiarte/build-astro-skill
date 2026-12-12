@@ -4,7 +4,7 @@ O [Framelink Exporter](https://github.com/MiHarsh/Figma-local-MCP#3-export-desig
 
 ## Escolher o fluxo
 
-Pule esta etapa se um pacote já cobrir o escopo ou se o usuário já tiver escolhido a inspeção pela interface. Caso contrário, verifique Figma Desktop, plugin instalado e permissão de edição no arquivo (resultado na Community não é plugin instalado; acesso só de leitura não permite rodar plugins). Reaproveite uma preferência já dita.
+Pule esta etapa se um pacote já cobrir o escopo. Se o usuário já escolheu a fonte (no pedido ou no intake), não pergunte de novo: com Framelink escolhido e algo faltando, vá direto à pergunta de instalação; com MCP ou inspeção, siga por eles. Caso contrário, verifique Figma Desktop, plugin instalado e permissão de edição no arquivo (resultado na Community não é plugin instalado; acesso só de leitura não permite rodar plugins). Sem controle da interface para verificar, pergunte ao usuário junto com a escolha.
 
 Pergunte uma vez, com a pergunta interativa se houver:
 
