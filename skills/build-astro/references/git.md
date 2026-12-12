@@ -1,0 +1,7 @@
+# Git
+
+- **Repositório:** use a raiz Git que cobre o destino (`git rev-parse --show-toplevel`), inclusive em monorepos e worktrees. Sem repositório, inicialize na raiz do projeto (o `new-site.mjs` já faz isso). Não crie repositório aninhado sem pedido. Antes de editar, registre o estado inicial dos arquivos e do índice.
+- **Quando:** num site novo, o primeiro commit vem depois da fase de sistema, com tokens e estrutura verificados, nunca com o clone bruto. Depois, um commit por fase ou rota concluída. Junte o que muda junto (schema, painel e consumidores de uma coleção). Não deixe tudo para um commit final nem divida por tipo de arquivo.
+- **Mensagem:** Conventional Commits, `tipo(escopo): descrição`, no idioma e nos escopos que o repositório já usa. Exemplos: `feat(theme): apply Figma tokens to the starter`, `feat(home): implement landing page`, `feat(cms): add projects collection`, `chore: remove unused starter examples`.
+- **Antes de cada commit:** rode as verificações da fase, selecione só as mudanças da tarefa e revise o diff. Preserve mudanças anteriores do usuário, inclusive as que já estavam no índice. Se não der para separar com segurança, não faça o commit e explique.
+- **Limites:** use a identidade configurada e respeite hooks. Não versione segredos, `.env`, `node_modules`, `dist`, `.figma` ou pacotes brutos do design. Commits são locais: sem remoto, push ou reescrita de histórico sem pedido. Na entrega, informe os hashes ou por que não foi possível criá-los.
