@@ -4,7 +4,7 @@ Comece sem subagentes. Se o agente não oferecer subagentes ou execução parale
 
 ## Antes de dividir
 
-- O principal coleta o design uma vez, prepara os recortes e define o que é compartilhado. Reserve a sessão de Figma, as instalações, o Git, o build e o preview integrados para o principal. Não peça a subagentes que exportem o mesmo arquivo, instalem dependências, gerenciem o índice Git ou iniciem previews concorrentes.
+- O principal coleta o design uma vez, gera o índice com `design-index.mjs`, define tokens e mapa de componentes e só então divide. Passe a cada subagente o caminho do esboço do seu frame (`.figma/index/frames/*.md`), a captura e o mapa de componentes, nunca o JSON bruto. Reserve a sessão de Figma, as instalações, o Git, o build e o preview integrados para o principal. Não peça a subagentes que exportem o mesmo arquivo, instalem dependências, gerenciem o índice Git ou iniciem previews concorrentes.
 - Defina um único responsável por arquivo. Mantenha layout, navegação, tokens globais, manifesto, lockfile e configuração Astro com o principal. Combine imports, props e formatos de dados antes de paralelizar. Se um contrato estiver aberto, resolva-o primeiro.
 
 ## Escolher modelo, contexto e esforço
@@ -14,7 +14,7 @@ Use o modelo geral da sessão para planejamento e implementação de rotina. Res
 | Frente | Contexto e escopo | Esforço sugerido |
 | --- | --- | --- |
 | Inventário, se ainda houver lacunas | Uma área do projeto, mapa parcial e lacunas concretas. Leitura apenas; devolva candidatos a reutilização e riscos de duplicação. | Baixo |
-| Implementação por rota ou seção | Recorte do Figma, estados, assets, critérios de aceite e APIs dos componentes compartilhados. Edite somente os arquivos atribuídos. Se precisar mudar um contrato compartilhado, sinalize ao principal antes de criar uma variante. | Médio; baixo só para aplicação mecânica de um padrão definido |
+| Implementação por rota ou seção | Esboço do frame, captura, estados, assets, critérios de aceite, tokens e APIs dos componentes compartilhados. Edite somente os arquivos atribuídos. Se precisar mudar um contrato compartilhado, sinalize ao principal antes de criar uma variante. | Médio; baixo só para aplicação mecânica de um padrão definido |
 | Conteúdo e CMS, quando aplicável | Campos editáveis, convenções da base, contratos e consumidores. Cuide dos arquivos atribuídos de conteúdo, coleções e configuração editorial. | Médio; alto se houver risco de quebrar slugs ou contratos existentes |
 | Revisão visual | Recortes do Figma e capturas do preview no mesmo viewport. Use um modelo com capacidade visual para verificar as diferenças relevantes de hierarquia, proporção e comportamento responsivo. | Médio |
 | Revisão estrutural | Diff, contratos afetados e mapa de componentes. Use um modelo geral para verificar duplicação, semântica e regressões, sem reler o Figma. | Médio; alto para regressões difíceis de isolar |

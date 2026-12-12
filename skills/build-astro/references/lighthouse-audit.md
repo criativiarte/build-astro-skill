@@ -1,20 +1,27 @@
 # Auditoria Lighthouse opcional
 
-## Oferecer depois da implementação
+## Oferecer
 
-Conclua a implementação e as verificações de código, build, navegação e acessibilidade manual. Se o desenvolvedor ainda não tiver decidido, use o controle interativo de perguntas da sessão, com as opções **Executar auditoria** e **Encerrar sem auditoria**. Pergunte “Quer que eu rode o Lighthouse em uma janela privada do seu navegador e analise o relatório JSON?”
+Depois da implementação e de todas as verificações, se o usuário ainda não decidiu, pergunte “Quer que eu rode o Lighthouse nas rotas principais e analise o relatório?” com as opções **Executar auditoria** e **Encerrar sem auditoria** (pergunta interativa ou chat). Prossiga só com aceite. Respeite uma recusa já dada. Sem resposta, entregue com a auditoria como não executada. Desligue previews que não precisem ficar abertos enquanto aguarda.
 
-Se a sessão não oferecer um controle interativo, faça a pergunta no chat junto com a entrega. Prossiga somente com autorização afirmativa para esta auditoria. Respeite a decisão já informada pelo desenvolvedor, inclusive uma recusa. Se não houver resposta durante a entrega, encerre com a auditoria como não executada e retome quando houver aceite. Se já souber de um impedimento técnico, informe-o e indique como fornecer o JSON. Desligue previews iniciados para validação se não precisarem ficar disponíveis enquanto aguarda.
+## Executar
 
-## Escolher o navegador e auditar pela interface
+1. Sirva o build de produção local (`npm run preview` no starter; em SSR, o servidor do adapter) e confirme porta, `base` e status das rotas. Escolha uma ou duas rotas alteradas e representativas, sem login. Outra URL só se o usuário autorizar.
+2. **Pela CLI (padrão):** com Chrome ou Edge instalados, crie a pasta `.lighthouse/` (a CLI não cria a pasta de saída) e rode para cada rota:
 
-1. Carregue as instruções da ferramenta de controle da interface da sessão (computer use, automação de navegador ou equivalente). Se o agente só controlar um navegador próprio, use-o quando oferecer janela privada, DevTools com Lighthouse e exportação JSON. Entre os navegadores instalados, dê prioridade ao que o desenvolvedor indicar ou que já se saiba ser o mais usado. Se essa preferência for desconhecida, use o navegador padrão do sistema como indicação de uso habitual. Confira se ele oferece janela privada, painel Lighthouse nos DevTools e exportação JSON. Se faltar suporte, escolha outro navegador compatível já instalado, priorizando um que esteja em uso quando houver mais de uma opção. Edge e Chrome são exemplos. Execute pelo painel nativo. A auditoria dispensa instalação de navegador ou extensões, dependências do projeto, automação headless e configuração de CI.
-2. Use o build de produção local. Em SSG, use o preview do projeto ou `astro preview`. Em SSR, use o servidor local suportado pelo adapter. Vincule-o a loopback quando aplicável e confira porta, `base` e status da rota. Use outra URL somente se o desenvolvedor a tiver autorizado. Prefira uma ou duas rotas alteradas e representativas que possam ser abertas sem autenticação.
-3. Abra uma janela privada no navegador escolhido e confira seu indicador. Use apenas a aba da auditoria. Se a sessão privada já estiver compartilhando estado com outras janelas, preserve essas janelas e registre a limitação. Navegue até a rota confirmada. Em **DevTools → Lighthouse**, escolha **Navigation**, perfil **Mobile** por padrão e as categorias Performance, Accessibility, Best Practices e SEO. Confira a rota carregada antes de iniciar.
-4. No menu do relatório, selecione **Save as JSON**. Salve em um caminho local ainda livre, com nome que identifique rota e perfil. Verifique que o arquivo existe. Se a interface exigir ação manual, use a transferência de controle quando disponível.
-5. Leia o JSON do disco. Confira `requestedUrl`, a URL final (`finalDisplayedUrl` ou `finalUrl`, conforme a versão), perfil, versão, horário, `runtimeError` e `runWarnings`. Use `categories` para pontuações e `audits` para métricas e achados. Confirme que o documento avaliado foi a rota esperada e que o relatório não corresponde a uma tela de erro ou autenticação.
-6. Informe navegador, rota, perfil, pontuações obtidas, limitações, achados priorizados e caminho do JSON. Trate a nota como medição local de laboratório e compare resultados em condições equivalentes, incluindo navegador e versão. Mantenha os relatórios locais e encerre somente os servidores iniciados para a auditoria.
+   ```bash
+   npx lighthouse <url> --output=json --output-path=.lighthouse/<rota>-mobile.json --only-categories=performance,accessibility,best-practices,seo --chrome-flags="--headless=new" --quiet
+   ```
 
-Se nenhum navegador instalado oferecer o fluxo completo ou se o controle da interface, o preview ou a exportação estiver indisponível, informe a etapa bloqueada. Se a medição terminou e o JSON ficou indisponível, marque a leitura como pendente e preserve o relatório aberto para a exportação manual, quando possível. O desenvolvedor pode salvar o JSON pelo painel Lighthouse de um navegador compatível e anexá-lo para análise. A pontuação de acessibilidade cobre as verificações automáticas aplicáveis. Mantenha as verificações manuais.
+   O perfil padrão é mobile. Para desktop, acrescente `--preset=desktop`. Com só o Edge, defina `CHROME_PATH` para o executável dele. O `npx` baixa o pacote `lighthouse` na primeira vez: respeite a aprovação do agente. Não adicione o pacote ao projeto nem ao CI. Deixe `.lighthouse/` fora do versionamento.
+3. **Pela interface (alternativa):** se a CLI não encontrar ou não conseguir abrir o navegador (por exemplo `No Chrome installations found` ou `waiting for dynamic debugging port`) e houver controle da interface, abra uma janela privada do navegador habitual do usuário (ou do padrão do sistema), vá à rota, rode **DevTools → Lighthouse** em modo **Navigation**, perfil **Mobile**, e use **Save as JSON**.
+4. **Sem nenhum dos dois:** informe a etapa bloqueada e peça ao usuário o JSON exportado pelo painel Lighthouse de um navegador compatível.
 
-Referências oficiais: [Lighthouse no Edge InPrivate](https://learn.microsoft.com/en-us/microsoft-edge/devtools/speed/get-started), [Lighthouse no Chrome DevTools](https://developer.chrome.com/docs/devtools/lighthouse/), [exportação JSON](https://developer.chrome.com/docs/lighthouse/overview/) e [pontuação de acessibilidade](https://developer.chrome.com/docs/lighthouse/accessibility/scoring/).
+## Ler e relatar
+
+- Leia o JSON do disco. Confira `requestedUrl`, a URL final (`finalDisplayedUrl` ou `finalUrl`), `configSettings.formFactor`, `lighthouseVersion`, `runtimeError` e `runWarnings`. Confirme que a página avaliada não é erro nem login.
+- Use `categories.*.score` para as notas e `audits` para métricas e achados. Priorize o que a implementação pode corrigir (imagens, fontes, JavaScript, contraste, metadados).
+- Relate rota, perfil, notas, principais achados e o caminho do JSON. É medição local de laboratório: compare só em condições equivalentes. A nota de acessibilidade cobre só as verificações automáticas; as manuais do checklist continuam valendo.
+- Encerre só os servidores iniciados para a auditoria.
+
+Referências: [Lighthouse CLI](https://github.com/GoogleChrome/lighthouse#using-the-node-cli) · [Lighthouse no DevTools](https://developer.chrome.com/docs/devtools/lighthouse/) · [pontuação de acessibilidade](https://developer.chrome.com/docs/lighthouse/accessibility/scoring/)
