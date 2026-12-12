@@ -4,11 +4,12 @@ O [Astro Starter](https://github.com/criativiarte/astro-starter) é a base de to
 
 ## Intake
 
-Faça uma pergunta só, logo no início, com os itens abaixo. Mostre os valores que já souber e aceite respostas parciais. Use a pergunta interativa quando houver, senão o chat.
+Envie uma mensagem só, logo no início, com os itens abaixo numa lista curta e numerada, para o usuário responder em texto livre. Mostre os valores que já souber e aceite respostas parciais. Não use popup de opções aqui: ele não comporta respostas livres.
 
 | Item | Usado em |
 | --- | --- |
 | Link do Figma ou pacote exportado | Fase de design |
+| Sem pacote: consultar por Framelink (recomendado), Figma MCP ou só inspeção | [Framelink](framelink.md#escolher-o-fluxo); evita outra pergunta depois |
 | Nome do site e descrição curta | `SITE_TITLE`, `SITE_DESCRIPTION`, `package.json`, `wrangler.jsonc`, painel do CMS |
 | Domínio público | `SITE_URL` |
 | Repositório e branch do CMS | `public/admin/config.yml` |
@@ -17,23 +18,33 @@ Faça uma pergunta só, logo no início, com os itens abaixo. Mostre os valores 
 | WhatsApp: número com DDI e DDD | Singleton WhatsApp |
 | Conteúdo que a equipe vai editar no painel | Coleções e singletons |
 
-Não espere todas as respostas para começar a base e o design. O que continuar sem resposta fica pendente: sem domínio, use a origem local só para verificar; sem repositório, deixe a conexão do CMS pendente; sem telefone, mantenha o WhatsApp desativado. Liste as pendências na entrega. Isso atende ao `AGENTS.md` do starter, que pede para perguntar em vez de inventar.
+Aguarde uma resposta e siga com ela, sem segunda rodada. O que continuar sem resposta fica pendente ou segue o padrão abaixo, e entra na entrega. Isso atende ao `AGENTS.md` do starter, que pede para perguntar em vez de inventar.
+
+| Sem resposta | Padrão |
+| --- | --- |
+| Domínio | `.env` com a origem local, só para verificar (o `new-site.mjs` já grava) |
+| Repositório e branch | Conexão do CMS pendente; mantenha os placeholders do `config.yml` e liste-os |
+| Blog | Mantenha só se o design tiver frames de posts; senão, remova |
+| Formulário | Mantenha só se o design tiver formulário; e-mails pendentes |
+| WhatsApp | Singleton desativado (`enabled: false`) |
+| Conteúdo editável | Inventário da fase 7, pelo design |
+| Fonte do design | Pergunte só quando chegar à fase 3, conforme o [Framelink](framelink.md#escolher-o-fluxo) |
 
 ## Base
 
-- Use um destino vazio e dedicado, inclusive sem arquivos ocultos, fora dos globs de outros apps do workspace. Se o caminho pedido estiver ocupado, não escreva nele e peça outro.
-- Rode `node scripts/new-site.mjs <destino>`, com `--site-url <url>` se o domínio estiver confirmado. O script clona a branch padrão com `--depth 1`, registra o commit, remove o `.git` do starter, inicializa o Git quando o destino não estiver num repositório e instala com `npm ci`. Guarde o `starterCommit` do JSON de saída para a entrega.
-- Se o clone falhar, informe o erro e pare. Não recrie o starter de memória nem use outro template. Site sem template só sob pedido explícito: siga [Sem template](no-template.md).
-- Sem domínio, crie um `.env` com `SITE_URL=http://localhost:4321` (ou a porta real) só para `check`, `build` e preview. O `.env` não é versionado. Não publique esse build.
+- Use uma pasta vazia e dedicada, fora dos globs de outros apps do workspace. O script tolera só pastas do agente e do design (`.figma`, `.lighthouse`, `.claude`, `.agents`, `.codex`, `.cursor`, `.vscode`) e para com código 2 diante de qualquer outro arquivo: nesse caso, não escreva no caminho e peça outro.
+- Rode `node scripts/new-site.mjs <destino>`, com `--site-url <url>` se o domínio estiver confirmado. O script confere o Node pedido pelo starter, clona a branch padrão com `--depth 1`, registra o commit, remove o `.git` do starter, acrescenta `.figma/`, `.lighthouse/` e `.build-astro/` ao `.gitignore`, inicializa o Git quando o destino não estiver num repositório, grava o `.env` e instala com `npm ci`. O JSON de saída traz o `starterCommit`; o mesmo dado e as impressões dos arquivos a trocar ficam em `.build-astro/starter.json`, lido pelo `check-site.mjs`.
+- Códigos de saída: 2 destino ocupado, 3 clone falhou, 4 instalação falhou ou Node incompatível (o clone fica pronto; resolva e rode `npm ci`). Se o clone falhar, informe o erro e pare. Não recrie o starter de memória nem use outro template. Site sem template só sob pedido explícito: siga [Sem template](no-template.md).
+- Sem `--site-url`, o `.env` recebe `SITE_URL=http://localhost:4321`, porque o starter não roda `check` nem `build` sem a variável. Serve só para verificar: não publique esse build. Um `.env` já existente é mantido.
 - Leia o `README.md` e o `AGENTS.md` do clone antes de editar. Preserve o gerenciador, o lockfile, os scripts, o Node exigido, o adapter e o modo de renderização.
-- Não faça commit do clone bruto. O primeiro commit vem depois da fase de sistema, com tokens e estrutura verificados.
+- Não faça commit do clone bruto. O primeiro commit fecha a fase de sistema (fase 4), com tokens aplicados e `check` e `build` passando.
 
 ## Adaptar a fundação
 
 - **Visual:** cores, fontes e larguras ficam no `@theme` de `src/styles/global.css`. Ajuste os valores existentes (`--color-*`, `--container-site`, `--container-reading`, raios, sombras) ao design e acrescente tokens só para papéis novos. Atualize `.heading-1..3` e `.button-*` para os estilos do Figma em vez de criar classes paralelas.
 - **Largura:** o `Container` aplica `.site-container` (`mx-auto w-9/10 max-w-site`). Ajuste `--container-site` à largura útil do grid do Figma e a proporção lateral à margem do mobile. Use `max-w-reading` para texto corrido. Não embuta larguras em componentes de conteúdo.
 - **Fontes:** troque a família e os pesos na configuração de fontes do Astro, no `<Font />` do `Layout` e no `@theme inline`, juntos. Carregue só os pesos usados.
-- **Páginas de exemplo:** home, posts, 404 e obrigado são exemplos. Refaça-os no novo visual ou remova-os com seus recursos, conforme o README.
+- **Páginas de exemplo:** a home é refeita. A 404 fica, no novo visual. Posts e obrigado são refeitos ou saem junto com o blog e com o formulário, conforme o README.
 - **Recursos opcionais:** o formulário de contato sai por completo quando não for usado, pela lista de remoção do README. Os singletons WhatsApp e Política de Privacidade e a coleção Scripts fazem parte da base e ficam.
 
 ## Conteúdo e CMS
@@ -47,7 +58,7 @@ Não espere todas as respostas para começar a base e o design. O que continuar 
 
 ## Placeholders e publicação
 
-- Substitua os itens da tabela "Substitua os placeholders" do README pelos dados confirmados e reescreva o README para o projeto. Troque ou remova a capa `.github/assets/cover.svg`. Rode `node scripts/check-site.mjs` para achar o que sobrou.
+- Substitua os itens da tabela "Substitua os placeholders" do README pelos dados confirmados e reescreva o README para o projeto. Troque ou remova a capa `.github/assets/cover.svg`, o `favicon.png`, o `og-image.png` e o `post-placeholder.png`. Rode `node scripts/check-site.mjs` para achar o que sobrou, inclusive arquivos ainda idênticos ao clone.
 - Remova as entradas demonstrativas de `scripts.json`, `authors.json` e posts. Habilite um rastreador só quando ele fizer parte do pedido e verifique aceite, recusa e revogação do consentimento.
 - `/admin/` no build não prova que o CMS publica: a conexão depende do repositório e da branch confirmados.
 - Publique só quando pedirem deploy e informarem o destino, seguindo a seção Deploy do README.

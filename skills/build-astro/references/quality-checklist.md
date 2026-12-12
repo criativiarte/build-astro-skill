@@ -5,7 +5,7 @@ Use as seções que o escopo exige. Depois de uma correção, repita só as veri
 ## Código e build
 
 - `npm run check` e `npm run build`, ou os scripts equivalentes do projeto. Revise o diff, o lockfile e avisos novos.
-- `node scripts/check-site.mjs` antes e depois do build. Resolva placeholders, `<img>` cru, imagens em `public/`, assets e ícones sem uso, e valores soltos que repetem (vire token). Justifique o que ficar.
+- `node scripts/check-site.mjs` antes e depois do build. Resolva placeholders, TODO, arquivos ainda idênticos ao starter, `<img>` cru, imagens em `public/`, assets e ícones sem uso, e valores soltos que repetem (vire token). Justifique o que ficar: o script sai com código 1 enquanto houver achados, inclusive pendências declaradas e a origem local num build de verificação.
 - Preview do build (`npm run preview` no starter): confira URLs reais, `base`, rotas e assets afetados e o fluxo principal de interação.
 
 ## Design

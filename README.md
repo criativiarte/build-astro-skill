@@ -3,7 +3,7 @@
 Skill para agentes de programação transformarem designs do Figma em sites Astro, a partir da versão mais recente do [Astro Starter](https://github.com/criativiarte/astro-starter), com Sveltia CMS, Tailwind e deploy no Cloudflare Workers. Também implementa ou revisa páginas em projetos Astro existentes.
 
 > [!TIP]
-> Comece abrindo uma pasta vazia no seu agente e enviando `/build-astro start` (Claude Code) ou `$build-astro start` (Codex). A skill pergunta o que precisa uma vez e segue sozinha até a entrega.
+> Comece abrindo uma pasta vazia no seu agente e enviando `/build-astro start` (Claude Code) ou `$build-astro start` (Codex). A skill pede os dados do site numa única mensagem, confirma só as escolhas que dependem de você (como consultar o Figma e, se faltar algo, a instalação do plugin) e segue sozinha até a entrega.
 
 ## Sumário
 
@@ -21,7 +21,7 @@ Skill para agentes de programação transformarem designs do Figma em sites Astr
 
 ## Como funciona
 
-Um site novo passa por dez fases. Cada uma lê só a referência de que precisa, para gastar menos tokens, e as fases de código terminam num commit local.
+Um site novo passa por dez fases. Cada uma lê só a referência de que precisa, para gastar menos tokens, e, a partir do sistema de design (fase 4), cada fase termina num commit local.
 
 ```mermaid
 flowchart LR
@@ -38,8 +38,8 @@ flowchart LR
 
 | Fase | O que acontece |
 | --- | --- |
-| 1. Intake | Uma única pergunta: link do Figma, nome, domínio, repositório do CMS, blog, formulário, WhatsApp e conteúdo editável. O que você não souber fica pendente. |
-| 2. Base | Clona o starter, registra o commit usado, inicia o Git e instala as dependências. |
+| 1. Intake | Uma única mensagem: link do Figma, como consultá-lo, nome, domínio, repositório do CMS, blog, formulário, WhatsApp e conteúdo editável. O que você não souber fica pendente ou segue um padrão seguro. |
+| 2. Base | Clona o starter, registra o commit usado, inicia o Git, protege `.figma/` do versionamento e instala as dependências. |
 | 3. Design | Lê o Figma pela fonte mais barata (pacote exportado, Framelink, MCP ou inspeção) e gera um índice compacto do design. |
 | 4. Sistema | Define cores, tipografia, espaçamentos e larguras nos tokens do starter e monta o mapa de componentes. |
 | 5. Estrutura | Adapta layout, cabeçalho, rodapé e componentes compartilhados. |
@@ -49,12 +49,12 @@ flowchart LR
 | 9. Verificação | Checagem de tipos, build, preview, comparação com o Figma e acessibilidade. |
 | 10. Entrega | Resumo com verificações, desvios do design, pendências e commits. Oferece a auditoria Lighthouse. |
 
-Em um projeto existente, a skill pula a base e o CMS, implementa só o escopo pedido e preserva a arquitetura, as versões e os contratos do projeto.
+Em um projeto existente, a skill pula o intake e a base, só mexe no CMS quando o escopo envolve conteúdo editável, implementa só o que foi pedido, preserva a arquitetura, as versões e os contratos do projeto e fecha com um commit local do recorte.
 
 ## Requisitos
 
 - Um agente de programação com suporte a skills (`SKILL.md`), como Codex, Claude Code, Cursor, GitHub Copilot, Gemini CLI ou OpenCode.
-- Terminal, Git e Node.js 22.23.4 ou superior (o mesmo do starter).
+- Terminal, Git e Node.js na versão pedida pelo starter (campo `engines` do `package.json`; hoje, 22.23.4 ou superior). O `new-site.mjs` confere antes de instalar.
 - Acesso ao GitHub e ao registro do npm para criar o site.
 - Acesso de leitura ao arquivo do Figma.
 
@@ -94,11 +94,13 @@ Você pode já mandar o link e os dados que tiver:
 ```text
 /build-astro start
 Figma: https://www.figma.com/design/<arquivo>?node-id=<frame>
-Site: Estúdio Exemplo, estudioexemplo.com.br
+Site: Estúdio Aurora, estudioaurora.com.br
 Sem blog. Com formulário de contato. Projetos editáveis no painel.
 ```
 
-Se você tiver um ZIP do Framelink ou um pacote figspec, anexe ou indique o caminho: a skill usa o pacote sem reabrir o Figma. Quando houver só o link, ela pergunta como você prefere consultar o design e, se faltar o plugin, se você mesmo instala, se ela instala ou se segue sem instalar.
+Se você tiver um ZIP do Framelink ou um pacote figspec, anexe ou indique o caminho (por exemplo em `.figma/` dentro da pasta do site): a skill usa o pacote sem reabrir o Figma. Quando houver só o link, ela pergunta, junto com o intake, como você prefere consultar o design e, se faltar o plugin, se você mesmo instala, se ela instala ou se segue sem instalar.
+
+O que você não responder segue um padrão seguro: sem domínio, o build usa a origem local só para verificar; blog e formulário ficam apenas se o Figma tiver telas para eles; o WhatsApp fica desativado sem telefone.
 
 ### Alterar um projeto existente
 
@@ -147,9 +149,9 @@ Os scripts ficam em [`skills/build-astro/scripts`](skills/build-astro/scripts) e
 
 | Script | O que faz |
 | --- | --- |
-| [`new-site.mjs`](skills/build-astro/scripts/new-site.mjs) | Confere se o destino está vazio, clona o starter, registra o commit, remove o histórico do starter, inicia o Git e instala com o lockfile. |
-| [`design-index.mjs`](skills/build-astro/scripts/design-index.mjs) | Lê uma exportação do Framelink (ZIP, pasta ou JSON) e gera um índice com frames, tokens por frequência, valores próximos, componentes, estruturas repetidas e um esboço por frame. |
-| [`check-site.mjs`](skills/build-astro/scripts/check-site.mjs) | Procura placeholders do starter, `<img>` sem otimização, valores soltos que deveriam ser tokens, assets e ícones sem uso e restos de exemplo na saída do build. |
+| [`new-site.mjs`](skills/build-astro/scripts/new-site.mjs) | Confere o destino (aceita `.figma/` e pastas do agente) e o Node, clona o starter, registra o commit em `.build-astro/starter.json`, remove o histórico do starter, protege `.figma/` no `.gitignore`, inicia o Git, grava o `.env` e instala com o lockfile. |
+| [`design-index.mjs`](skills/build-astro/scripts/design-index.mjs) | Lê uma exportação do Framelink (ZIP, pasta ou JSON), um `design.json` do figspec ou um JSON da API do Figma e gera um índice com frames, tokens por frequência, gradientes, valores próximos, componentes, estruturas repetidas e um esboço por frame. |
+| [`check-site.mjs`](skills/build-astro/scripts/check-site.mjs) | Procura placeholders e imagens do starter que não foram trocados, TODOs, `<img>` sem otimização, valores soltos que deveriam ser tokens, assets e ícones sem uso e restos de exemplo ou da origem local na saída do build. |
 
 ```bash
 node skills/build-astro/scripts/new-site.mjs ./meu-site --site-url https://meusite.com.br
@@ -169,8 +171,10 @@ Depois da entrega, a skill oferece uma auditoria opcional. Se você aceitar, ela
 | O Figma não abre ou pede login | Faça login no navegador ou no Figma Desktop e avise a skill. Sem acesso, envie capturas dos frames, tokens e assets. |
 | Não quero instalar o Framelink | Escolha **Negar a instalação**: a skill segue pela inspeção da interface ou pelas capturas que você enviar. |
 | O agente não controla o computador | Exporte o ZIP do Framelink e indique o caminho. Para o Lighthouse, a CLI dispensa controle da interface. |
+| `new-site.mjs` diz que o destino não está vazio | Só `.figma/` e pastas do agente são aceitas. Mova os outros arquivos ou escolha outra pasta. |
 | O clone do starter falha | Confira o acesso ao GitHub. A skill não recria o starter de memória. |
-| `npm run build` falha por `SITE_URL` | Sem domínio confirmado, a skill cria um `.env` com a origem local só para verificar. Defina o domínio real antes de publicar. |
+| `new-site.mjs` termina com código 4 | O clone está pronto, mas a instalação falhou ou o Node é mais antigo que o exigido. Atualize o Node e rode `npm ci` na pasta do site. |
+| `npm run build` falha por `SITE_URL` | O `new-site.mjs` grava um `.env` com o domínio ou, sem ele, com a origem local só para verificar. Se o `.env` sumiu, recrie-o. Defina o domínio real antes de publicar. |
 | Ainda aparecem dados de exemplo | Rode `node skills/build-astro/scripts/check-site.mjs <pasta-do-site>` e resolva o que ele listar. |
 
 ## Estrutura do repositório
@@ -192,7 +196,7 @@ skills/build-astro/
     ├── git.md                # Commits e limites
     ├── delegation.md         # Divisão do trabalho entre subagentes
     └── no-template.md        # Site sem o starter e versões de referência
-evals/                        # Casos de referência e exportação de exemplo
+evals/                        # Casos de referência e fixtures dos scripts
 .github/assets/cover.svg      # Capa deste README
 ```
 

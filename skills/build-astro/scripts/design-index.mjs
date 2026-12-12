@@ -22,6 +22,7 @@ for (let i = 0; i < argv.length; i++) {
   else usage(1);
 }
 if (!opts.input) usage(1);
+if (!Number.isInteger(opts.depth) || opts.depth < 1) fail("--depth precisa ser um inteiro maior que zero.");
 
 function usage(code) {
   console.log("Uso: node design-index.mjs <export.zip|pasta|arquivo.json> [--out <pasta>] [--depth <n>]");
@@ -32,6 +33,11 @@ function fail(message) {
   process.exit(1);
 }
 
+// Caminhos relativos à pasta de trabalho, de onde o agente roda os comandos; absolutos se estiverem fora dela.
+const relp = (p) => {
+  const r = relative(process.cwd(), p);
+  return (r.startsWith("..") || isAbsolute(r) ? p : r).replaceAll("\\", "/");
+};
 const input = resolve(opts.input);
 const outDir = resolve(opts.out);
 if (!existsSync(input)) fail(`não encontrado: ${input}`);
@@ -88,6 +94,9 @@ if (statSync(input).isDirectory()) {
 } else if (extname(input).toLowerCase() === ".zip") {
   baseDir = join(dirname(input), basename(input, ".zip"));
   if (!existsSync(baseDir)) extractZip(input, baseDir);
+  else if (statSync(input).mtimeMs > statSync(baseDir).mtimeMs) {
+    fail(`${relp(baseDir)} já existe e é mais antigo que o ZIP. Apague a pasta ou exporte o ZIP com outro nome.`);
+  } else console.error(`design-index: usando a extração existente em ${relp(baseDir)}.`);
   jsonFiles = findJsonFiles(baseDir);
 } else {
   baseDir = dirname(input);
@@ -95,7 +104,6 @@ if (statSync(input).isDirectory()) {
 }
 
 // ---------- utilitários ----------
-const relp = (p) => relative(process.cwd(), p).replaceAll("\\", "/");
 const round = (n, d = 1) => Math.round(n * 10 ** d) / 10 ** d;
 const px = (n) => (n === undefined || n === null ? null : round(n, 1));
 const hex2 = (v) => Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16).padStart(2, "0");
@@ -123,9 +131,12 @@ class Counter {
     this.map = new Map();
   }
   add(key, frame, extra) {
-    const item = this.map.get(key) ?? { key, count: 0, frames: new Set(), ...extra };
+    const item = this.map.get(key) ?? { key, count: 0, frames: new Set(), byFrame: {}, ...extra };
     item.count++;
-    if (frame) item.frames.add(frame);
+    if (frame) {
+      item.frames.add(frame);
+      item.perFrame = Math.max(item.perFrame ?? 0, (item.byFrame[frame] = (item.byFrame[frame] ?? 0) + 1));
+    }
     this.map.set(key, item);
   }
   sorted() {
@@ -139,6 +150,7 @@ const typography = new Counter();
 const spacing = new Counter();
 const radii = new Counter();
 const effects = new Counter();
+const gradients = new Counter();
 const components = new Counter();
 const patterns = new Counter();
 const frames = [];
@@ -156,6 +168,9 @@ function walkTokens(node, frameName, ctx) {
     if (p?.type === "SOLID" && p.visible !== false && p.color) {
       colors.add(colorHex(p.color, p.opacity ?? 1), frameName, { rgb: p.color, roles: new Set() });
       colors.map.get(colorHex(p.color, p.opacity ?? 1)).roles.add(role);
+    } else if (p?.type?.startsWith("GRADIENT_") && p.visible !== false) {
+      const stops = (p.gradientStops ?? []).map((s) => `${colorHex(s.color, p.opacity ?? 1)} ${Math.round((s.position ?? 0) * 100)}%`).join(", ");
+      gradients.add(`${p.type.slice(9).toLowerCase()}: ${stops}`, frameName);
     }
   }
   if (node.type === "TEXT" && node.style) {
@@ -214,6 +229,7 @@ function outline(node, origin, depth, lines, indent = "") {
   const fill = (node.fills ?? []).find((p) => p.visible !== false);
   if (fill?.type === "SOLID" && node.type !== "TEXT") parts.push(`bg ${colorHex(fill.color, fill.opacity ?? 1)}`);
   if (fill?.type === "IMAGE") parts.push(`imagem ${fill.imageRef ?? ""}`.trim());
+  if (fill?.type?.startsWith("GRADIENT_")) parts.push(`gradiente ${fill.type.slice(9).toLowerCase()}`);
   if (typeof node.cornerRadius === "number" && node.cornerRadius > 0) parts.push(`r ${px(node.cornerRadius)}`);
   if (node.type === "INSTANCE") parts.push("instância");
   lines.push(parts.join(" · "));
@@ -262,7 +278,10 @@ for (const file of jsonFiles) {
   const fl = json.framelinkExport ?? {};
   sources.push({ file: relp(file), kind: isFramelink ? "framelink" : "figma-json", page: fl.pageName ?? null, exportedAt: fl.exportedAt ?? null, errors: fl.errors?.length ?? 0 });
   for (const [id, a] of Object.entries(fl.assets ?? {})) {
-    if (a.image) assets.frameImages[id] = { path: relp(join(dirname(file), a.image)), scale: a.imageScale ?? null };
+    if (a.image) {
+      const full = join(dirname(file), a.image);
+      assets.frameImages[id] = { path: relp(full), scale: a.imageScale ?? null, exists: existsSync(full) };
+    }
     if (a.svg) assets.svgCount++;
   }
   assets.imageFillCount += Object.keys(fl.imageFills ?? {}).length;
@@ -273,7 +292,9 @@ for (const file of jsonFiles) {
     const name = node.name ?? node.id;
     const fileName = `${slug(name)}-${slug(node.id)}.md`;
     const lines = [`# ${name} (${node.id})`, "", `Fonte: ${relp(file)} · ${px(bb.width)}×${px(bb.height)}`, ""];
-    if (assets.frameImages[node.id]) lines.push(`Captura: ${assets.frameImages[node.id].path} (escala ${assets.frameImages[node.id].scale ?? "?"})`, "");
+    const shot = assets.frameImages[node.id];
+    if (shot) lines.push(`Captura: ${shot.path} (escala ${shot.scale ?? "?"}; compare na largura lógica ${px(bb.width)})${shot.exists ? "" : " · arquivo ausente no pacote"}`, "");
+    else lines.push("Captura: nenhuma no pacote; peça ou capture o frame para a comparação visual.", "");
     outline(node, bb, opts.depth, lines);
     walkTokens(node, name, ctx);
     const sections = (node.children ?? [])
@@ -286,13 +307,19 @@ for (const file of jsonFiles) {
 if (!frames.length) fail(`nenhum JSON no formato do Figma/Framelink encontrado em ${relp(input) || input}`);
 
 // ---------- valores próximos ----------
-function nearNumbers(items, absTol, relTol) {
+// Mesma regra da fidelidade crítica (references/design.md): diferença de até 1 px, ou de até 2 px
+// quando ela for no máximo 10% do valor. Compara com o primeiro valor do grupo, para não encadear
+// passos intencionais de uma escala (4, 6, 8…).
+function isNear(a, b, maxAbs) {
+  const d = Math.abs(b - a);
+  return d <= 1 || (d <= maxAbs && d / Math.max(a, b) <= 0.1);
+}
+function nearNumbers(items, maxAbs) {
   const vals = [...new Set(items.map((i) => i.value).filter((v) => typeof v === "number"))].sort((a, b) => a - b);
   const groups = [];
   let cur = [];
   for (const v of vals) {
-    const prev = cur[cur.length - 1];
-    if (prev !== undefined && (v - prev <= absTol || (v - prev) / v <= relTol)) cur.push(v);
+    if (cur.length && isNear(cur[0], v, maxAbs)) cur.push(v);
     else {
       if (cur.length > 1) groups.push(cur);
       cur = [v];
@@ -324,9 +351,9 @@ function nearColors(items) {
 const typoItems = typography.sorted();
 const near = {
   cores: nearColors(colors.sorted()),
-  fontes: nearNumbers(typoItems.map((t) => ({ value: px(t.size) })), 1, 0),
-  espacamentos: nearNumbers(spacing.sorted(), 2, 0.05),
-  raios: nearNumbers(radii.sorted(), 2, 0.1),
+  fontes: nearNumbers(typoItems.map((t) => ({ value: px(t.size) })), 1),
+  espacamentos: nearNumbers(spacing.sorted(), 2),
+  raios: nearNumbers(radii.sorted(), 2),
 };
 
 // ---------- saída ----------
@@ -370,6 +397,8 @@ const md = [
   "",
   `Efeitos: ${effects.sorted().map((e) => `\`${e.key}\` (${e.count}×)`).join(" · ") || "nenhum"}`,
   "",
+  `Gradientes (faça em CSS): ${gradients.sorted().slice(0, 12).map((g) => `\`${g.key}\` (${g.count}×)`).join(" · ") || "nenhum"}`,
+  "",
   "## Valores próximos (candidatos a unificar)",
   "",
   "Decida com a regra de fidelidade crítica: unifique quando a diferença não for intencional e registre o desvio.",
@@ -385,20 +414,23 @@ const md = [
   "",
   "## Estruturas repetidas sem componente",
   "",
-  "Mesmo nome e composição de filhos, 3 ou mais vezes. A mesma seção em desktop e mobile não conta: é uma variante responsiva.",
+  "Mesmo nome e composição de filhos, repetidos 2 ou mais vezes no mesmo frame ou presentes em 3 ou mais frames. Uma seção que só aparece uma vez em desktop e uma em mobile não entra: é uma variante responsiva.",
   "",
   table(
-    ["Exemplo", "Ocorrências", "Frames"],
+    ["Exemplo", "Total", "Máx. por frame", "Frames"],
     patterns
       .sorted()
-      .filter((p) => p.count >= 3)
+      .filter((p) => p.perFrame >= 2 || p.frames.size >= 3)
       .slice(0, 20)
-      .map((p) => [clip(p.sample, 40), p.count, frameList(p.frames)]),
+      .map((p) => [clip(p.sample, 40), p.count, p.perFrame, frameList(p.frames)]),
   ),
   "",
   "## Assets",
   "",
-  `- Capturas de frame: ${Object.keys(assets.frameImages).length}`,
+  `- Capturas de frame: ${Object.keys(assets.frameImages).length}${(() => {
+    const missing = Object.values(assets.frameImages).filter((s) => !s.exists).length;
+    return missing ? ` (${missing} ausente(s) no disco)` : "";
+  })()}`,
   `- SVGs exportados: ${assets.svgCount}`,
   `- Imagens de preenchimento: ${assets.imageFillCount}`,
   `- Pastas: ${[...assets.folders].join(", ") || "—"}`,
@@ -406,10 +438,10 @@ const md = [
 ].join("\n");
 
 writeFileSync(join(outDir, "index.md"), md);
-const toJson = (c) => c.sorted().map(({ frames: f, roles, rgb, ...rest }) => ({ ...rest, ...(roles ? { roles: [...roles] } : {}), frames: [...f] }));
+const toJson = (c) => c.sorted().map(({ frames: f, roles, rgb, byFrame, ...rest }) => ({ ...rest, ...(roles ? { roles: [...roles] } : {}), frames: [...f] }));
 writeFileSync(
   join(outDir, "tokens.json"),
-  JSON.stringify({ sources, frames: frames.map(({ lines, ...f }) => f), widths, colors: toJson(colors), typography: toJson(typography), spacing: toJson(spacing), radii: toJson(radii), effects: toJson(effects), components: toJson(components), near, assets: { ...assets, folders: [...assets.folders] } }, null, 2),
+  JSON.stringify({ sources, frames: frames.map(({ lines, ...f }) => f), widths, colors: toJson(colors), typography: toJson(typography), spacing: toJson(spacing), radii: toJson(radii), effects: toJson(effects), gradients: toJson(gradients), patterns: toJson(patterns).filter((p) => p.perFrame >= 2 || p.frames.length >= 3), components: toJson(components), near, assets: { ...assets, folders: [...assets.folders] } }, null, 2),
 );
 
 console.log(`Índice gerado em ${relp(outDir) || "."}: ${frames.length} frame(s), ${colors.map.size} cores, ${typography.map.size} estilos de texto, ${components.map.size} componentes.`);

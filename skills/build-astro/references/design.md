@@ -16,9 +16,9 @@ Para links de frame, comece pelo `node-id`. Para links de arquivo, liste os fram
 
 ## Ler a exportação
 
-- Rode `node scripts/design-index.mjs <zip|pasta|json> --out .figma/index`. O `index.md` traz frames e larguras, tokens por frequência, valores próximos, componentes do Figma, estruturas repetidas e assets. Os esboços em `frames/` trazem hierarquia, posição, Auto Layout e textos de cada frame.
+- Rode `node scripts/design-index.mjs <zip|pasta|json> --out .figma/index`. O `index.md` traz frames e larguras, tokens por frequência (inclusive gradientes), valores próximos, componentes do Figma, estruturas repetidas e assets. Um ZIP é extraído ao lado dele; se a pasta extraída for mais antiga que o ZIP, o script para: apague-a ou exporte com outro nome. Os esboços em `frames/` trazem hierarquia, posição, Auto Layout e textos de cada frame.
 - Leia o índice uma vez e, por rota, só o esboço do frame em uso. Volte ao JSON bruto apenas para uma subárvore que faltar, pelo ID.
-- Use a captura do frame (`*.assets/node_*.png`) para conferir o visual. Ela tem a escala indicada no esboço: compare na largura lógica do frame, não na largura do PNG.
+- Use a captura do frame (`*.assets/node_*.png`) para conferir o visual. Ela tem a escala indicada no esboço: compare na largura lógica do frame, não na largura do PNG. Se o esboço disser que a captura falta, capture o frame ou peça só ela.
 
 ## Medir e inferir
 
@@ -32,7 +32,7 @@ Preserve a direção de arte: hierarquia, composição, paleta, tipografia, text
 
 **Ajuste sem perguntar**, quando a diferença não parecer intencional:
 
-- Valores próximos viram um token: até cerca de 2 px ou 5% em espaçamento e raio, 1 px em fonte, cores quase iguais (o índice lista os candidatos). Escolha o valor mais usado ou o que cai na escala.
+- Valores próximos viram um token: em espaçamento e raio, diferença de 1 px, ou de 2 px quando for até 10% do valor (23/24/25 sim, 4/6/8 não: é uma escala); em fonte, 1 px; cores quase iguais. O índice lista os candidatos com essa mesma regra. Escolha o valor mais usado ou o que cai na escala.
 - Alinhamento: elementos que quase se alinham passam a alinhar à mesma coluna ou linha de base. Margens laterais e ritmo vertical entre seções ficam consistentes.
 - Reutilização: elementos quase iguais (cards, botões, títulos de seção) viram um componente com variantes. Diferenças reais viram props, não cópias.
 - Proporção e responsividade: recortes de imagem, alturas fixas que cortam texto e quebras forçadas viram regras fluidas. Telas intermediárias ganham comportamento coerente com desktop e mobile.
