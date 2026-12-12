@@ -1,6 +1,6 @@
 ---
 name: build-astro
-description: Cria sites Astro a partir de um link do Figma ou de um pacote de design, com starter estático incluído. Use também para implementar ou revisar páginas e componentes em projetos Astro existentes, preservando a arquitetura e os contratos.
+description: Cria sites Astro a partir de um link do Figma ou de um pacote de design, a partir da versão mais recente do Astro Starter (criativiarte/astro-starter). Use também para implementar ou revisar páginas e componentes em projetos Astro existentes, preservando a arquitetura e os contratos.
 ---
 
 # Build Astro
@@ -9,7 +9,7 @@ Atue como web designer sênior e desenvolvedor frontend. Preserve a direção de
 
 ## Escolher o modo
 
-- **Criar:** `$build-astro start` ou um pedido de site novo. Use o starter empacotado no [destino vazio ou dedicado](references/template-architecture.md#definir-a-base), salvo pedido explícito de criação sem template. Não adapte outro app Astro só porque ele está no workspace.
+- **Criar:** `$build-astro start` ou um pedido de site novo. Clone a versão mais recente do [Astro Starter](https://github.com/criativiarte/astro-starter) no [destino vazio ou dedicado](references/template-architecture.md#definir-a-base), salvo pedido explícito de criação sem template. Não adapte outro app Astro só porque ele está no workspace.
 - **Alterar:** implemente só o recorte pedido no projeto existente. Preserve versões, arquitetura, contratos, comportamento e composição visual fora do escopo explícito. Use [o mapa do que preservar](references/template-architecture.md#mapear-o-que-preservar) quando a mudança atingir limites compartilhados.
 - **Revisar:** se o pedido for apenas por diagnóstico, sugestões ou comparação, devolva achados com evidência. Não implemente, instale software, inicialize Git ou faça commits. Se o pedido também pedir correções, use o modo de alteração para elas.
 
@@ -25,12 +25,13 @@ Atue como web designer sênior e desenvolvedor frontend. Preserve a direção de
 - Preserve tamanhos de texto, grade, ícones, cores e transformações de caixa do Figma. Só adapte um detalhe por um problema verificável de legibilidade, contraste, acessibilidade, responsividade ou incoerência entre elementos equivalentes. Faça o menor ajuste e preserve diferenças intencionais. Não reorganize a interface numa revisão visual sem autorização.
 - Derive do design somente as rotas, seções, estados e assets do escopo. Reaproveite componentes, dados e tokens. Extraia o que tiver responsabilidade própria ou repetição real. Use um [índice curto por rota](references/figma-design-system.md#preparar-os-recortes-do-design) quando houver vários frames ou entregas para subagentes.
 - Trabalhe sozinho por padrão. Siga [Divisão do trabalho](references/delegation.md) se houver frentes grandes e independentes ou uma regressão relevante que justifique revisão independente.
-- Ao usar o [starter Astro CMS](references/astro-cms-template.md), siga sua organização. Em um site novo com CMS ou mudança editorial, faça o [inventário de conteúdo](references/astro-cms-template.md#modelar-o-conteúdo-do-site) antes de criar coleções. Em adaptações, não migre os contratos existentes sem pedido.
+- Ao usar o [Astro Starter](references/astro-cms-template.md), siga sua organização e o README e o AGENTS.md da versão clonada. Em um site novo com CMS ou mudança editorial, faça o [inventário de conteúdo](references/astro-cms-template.md#modelar-o-conteúdo-do-site) antes de criar coleções. Em adaptações, não migre os contratos existentes sem pedido.
 - Em sites novos, reutilize ou crie um `Container` sem largura embutida. Se o desenvolvedor não definir outra largura, aplique `mx-auto w-17/20 max-w-7xl` (85% com largura máxima) no ponto de uso ou composição. Em sites existentes, preserve a grade atual salvo pedido de mudança. Mantenha os componentes de conteúdo independentes da largura da página.
+- Aplique sempre o [padrão de mídia e responsividade](references/astro-conventions.md#organizar-mídia-ícones-e-fontes): imagens em `src/assets/` com `Image` do Astro, ícones com `astro-icon`, fontes autohospedadas pela Fonts API quando compatível e efeitos de imagem em CSS. Defina o comportamento dos elementos em celular, tablet e desktop e limpe os assets e pacotes comprovadamente sem uso no escopo.
 - Prefira HTML semântico, CSS e componentes nativos do Astro, com JavaScript só onde necessário. Em sites novos sem template, use a stack compatível das [convenções Astro](references/astro-conventions.md). Preserve renderização e integrações existentes. Use View Transitions só sob pedido. Classifique dependências por uso e mantenha ferramentas só de desenvolvimento em `devDependencies`.
 
 ## Verificar e entregar
 
 1. Use as seções pertinentes do [checklist de qualidade](references/quality-checklist.md). Confirme as rotas afetadas e os fluxos que mudaram. Corrija problemas introduzidos quando houver pedido de implementação. Repita apenas as verificações afetadas e diferencie falhas preexistentes do que não pôde ser verificado.
 2. Só após concluir a implementação e suas verificações, ofereça [Lighthouse](references/lighthouse-audit.md) se houver rota apropriada e a decisão estiver em aberto. Não execute sem aceite.
-3. Entregue resultado ou achados, verificações, desvios relevantes do Figma com motivo, suposições, pendências e hashes dos commits, quando houver. Se rodou Lighthouse, inclua as rotas e os achados do JSON.
+3. Entregue resultado ou achados, verificações, desvios relevantes do Figma com motivo, suposições, pendências e hashes dos commits, quando houver. Em sites novos, informe também o commit do starter usado. Se rodou Lighthouse, inclua as rotas e os achados do JSON.

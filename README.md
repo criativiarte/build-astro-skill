@@ -13,7 +13,7 @@ Use $skill-installer para instalar esta skill:
 <URL da pasta skills/build-astro no GitHub>
 ```
 
-Para instalar manualmente, copie a pasta inteira, com `SKILL.md`, `agents/`, `references/` e `assets/`, para um destes destinos:
+Para instalar manualmente, copie a pasta inteira, com `SKILL.md`, `agents/` e `references/`, para um destes destinos:
 
 | Escopo | Destino |
 | --- | --- |
@@ -44,13 +44,13 @@ Destino: neste projeto
 
 Se quiser apenas uma revisão, diga o que deve ser comparado e peça os achados sem alterações.
 
-Para um site novo, a skill usa a [base Astro CMS incluída no pacote](skills/build-astro/assets/astro-cms-starter), com geração estática, Sveltia CMS e SEO. O código, as configurações e o lockfile da base já vêm instalados com a skill. Posts e tags são exemplos que podem ser substituídos por coleções adequadas ao site, como projetos, serviços ou eventos.
+Para um site novo, a skill clona a versão mais recente do [Astro Starter](https://github.com/criativiarte/astro-starter), com Sveltia CMS, SEO e deploy no Cloudflare Workers. O starter não vem embutido na skill: cada site novo parte do estado atual da branch padrão, então a criação precisa de acesso ao GitHub. Posts e tags são exemplos que podem ser substituídos por coleções adequadas ao site, como projetos, serviços ou eventos.
 
-A identidade do site e a URL pública começam vazias no starter. A skill preenche os dados que puder confirmar; se o domínio ainda não existir, pode verificar o site com uma origem local, sem tratá-lo como pronto para publicação. A conexão Git do CMS requer um repositório editorial confirmado.
+A identidade do site e a URL pública são placeholders no starter. A skill preenche os dados que puder confirmar; se o domínio ainda não existir, pode verificar o site com uma origem local, sem tratá-lo como pronto para publicação. A conexão Git do CMS requer um repositório editorial confirmado.
 
 ## O que esperar
 
-- Sites criados com o template seguem a mesma organização de páginas, layouts, componentes, assets, estilos e coleções. As versões do lockfile, os contratos do CMS e os comandos de validação vêm da base. [Convenções do template](skills/build-astro/references/astro-cms-template.md)
+- Sites criados com o template seguem a mesma organização de páginas, layouts, componentes, assets, estilos e coleções. As versões do lockfile, os contratos do CMS, o deploy e os comandos de validação vêm do README e do AGENTS.md da versão clonada. [Convenções do template](skills/build-astro/references/astro-cms-template.md)
 - Em um site novo, as coleções refletem o conteúdo que a equipe precisa editar no painel. Layout e elementos fixos continuam em Astro. Um site sem blog fica sem posts de exemplo e sem suas rotas.
 - Em projetos existentes, o design é adaptado à arquitetura atual, incluindo CMS, busca, rotas, componentes, versões e modo de renderização. Migrações entram no escopo quando solicitadas.
 - O Codex trabalha sem subagentes por padrão. Delega quando há frentes substanciais em paralelo ou quando uma revisão independente pode detectar uma regressão relevante. O agente principal integra e verifica o resultado.
