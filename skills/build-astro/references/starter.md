@@ -42,7 +42,8 @@ Aguarde uma resposta e siga com ela, sem segunda rodada. O que continuar sem res
 ## Adaptar a fundação
 
 - **Visual:** cores, fontes e larguras ficam no `@theme` de `src/styles/global.css`. Ajuste os valores existentes (`--color-*`, `--container-site`, `--container-reading`, raios, sombras) ao design e acrescente tokens só para papéis novos. Atualize `.heading-1..3` e `.button-*` para os estilos do Figma em vez de criar classes paralelas.
-- **Largura:** o `Container` aplica `.site-container` (`mx-auto w-9/10 max-w-site`). Ajuste `--container-site` à largura útil do grid do Figma e a proporção lateral à margem do mobile. Use `max-w-reading` para texto corrido. Não embuta larguras em componentes de conteúdo.
+- **Largura:** o `Container` aplica `.site-container` e a medida padrão é a do starter clonado, em `src/styles/global.css`. Mantenha-a, salvo quando o grid do Figma ou o desenvolvedor definir outra: ajuste então `--container-site` à largura útil e a proporção lateral à margem do mobile, e recalcule os `sizes` das imagens que dependem do container, como em `PostItem` e `PostContent`. Use `max-w-reading` para texto corrido. Não embuta larguras em componentes de conteúdo.
+- **Header fixo:** o header do starter acompanha a rolagem, e o `scroll-pt-*` do `html` em `global.css` compensa a altura dele nos links para seções. Se a altura mudar, ajuste os dois juntos. Se o design não usar header fixo, remova os dois.
 - **Fontes:** troque a família e os pesos na configuração de fontes do Astro, no `<Font />` do `Layout` e no `@theme inline`, juntos. Carregue só os pesos usados.
 - **Páginas de exemplo:** a home é refeita. A 404 fica, no novo visual. Posts e obrigado são refeitos ou saem junto com o blog e com o formulário, conforme o README.
 - **Recursos opcionais:** o formulário de contato sai por completo quando não for usado, pela lista de remoção do README. Os singletons WhatsApp e Política de Privacidade e a coleção Scripts fazem parte da base e ficam.
@@ -59,6 +60,7 @@ Aguarde uma resposta e siga com ela, sem segunda rodada. O que continuar sem res
 ## Placeholders e publicação
 
 - Substitua os itens da tabela "Substitua os placeholders" do README pelos dados confirmados e reescreva o README para o projeto. Troque ou remova a capa `.github/assets/cover.svg`, o `favicon.png`, o `og-image.png` e o `post-placeholder.png`. Rode `node scripts/check-site.mjs` para achar o que sobrou, inclusive arquivos ainda idênticos ao clone.
-- Remova as entradas demonstrativas de `scripts.json`, `authors.json` e posts. Habilite um rastreador só quando ele fizer parte do pedido e verifique aceite, recusa e revogação do consentimento.
+- Remova as entradas demonstrativas de `scripts.json`, `authors.json`, `tags.json` e posts, com as imagens em `src/assets/images/posts/`. O post de exemplo é um guia de publicação pelo painel: não o deixe publicado no site do cliente.
+- Habilite um rastreador só quando ele fizer parte do pedido. O banner de cookies só aparece com a política publicada e algum script aguardando o aceite; sem isso, a ausência dele é o esperado. Quando aparecer, verifique aceite, recusa e revogação.
 - `/admin/` no build não prova que o CMS publica: a conexão depende do repositório e da branch confirmados.
 - Publique só quando pedirem deploy e informarem o destino, seguindo a seção Deploy do README.

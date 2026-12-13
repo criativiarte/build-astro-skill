@@ -26,7 +26,7 @@ Use as seções que o escopo exige. Depois de uma correção, repita só as veri
 
 - Valores que deveriam vir do CMS não ficaram fixos nem duplicados. Com dados representativos (inclusive uma imagem real quando o schema aceita mídia), uma mudança na fonte aparece em todos os consumidores, e painel e schema aceitam os mesmos dados. Não publique entradas de teste.
 - Configuração servida em `/admin/`: repositório, branch, título e “Ver site”. Sem acesso à interface, confira o arquivo e informe que o clique não foi testado.
-- Na saída: título e descrição por página, canonical, Open Graph, `robots.txt`, sitemap e `llms*.txt`. Rascunhos e `/admin/` fora dos índices. Sem blog, nenhuma rota, link ou entrada de posts.
+- Na saída: título e descrição por página, canonical (ausente em páginas `noindex`, como 404 e obrigado), Open Graph, `robots.txt`, sitemap e `llms*.txt`. Rascunhos e `/admin/` fora dos índices. Sem blog, nenhuma rota, link ou entrada de posts.
 - Não chame a saída de pronta para publicar se ela depender de origem local, dados pendentes ou integrações não configuradas.
 
 ## Mídia

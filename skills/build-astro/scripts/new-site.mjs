@@ -149,10 +149,12 @@ if (envWritten) writeFileSync(envFile, `SITE_URL=${siteUrl}\n`);
 
 // Impressões dos arquivos que o README do starter manda trocar.
 const IMAGE = /\.(png|jpe?g|webp|avif|gif|svg|ico)$/i;
+const EXAMPLE_DATA = ["authors.json", "tags.json", "scripts.json"].map((f) => join(dest, "src/content", f));
 const fingerprints = {};
 for (const file of [
   ...["public", "src/assets", ".github/assets"].flatMap((d) => listFiles(join(dest, d)).filter((f) => IMAGE.test(f))),
-  ...["README.md", "src/pages/index.astro"].map((f) => join(dest, f)).filter(existsSync),
+  ...listFiles(join(dest, "src/content/posts")).filter((f) => /\.mdx?$/i.test(f)),
+  ...[...EXAMPLE_DATA, join(dest, "README.md"), join(dest, "src/pages/index.astro")].filter(existsSync),
 ]) {
   fingerprints[relative(dest, file).replaceAll("\\", "/")] = sha256(file);
 }
