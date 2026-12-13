@@ -21,5 +21,5 @@ As versões vêm do lockfile do starter ou do projeto. Não atualize pacotes for
 ## Dependências e execução
 
 - Um gerenciador e um lockfile por projeto. Instale com o lockfile (`npm ci`). Lint, formatação, TypeScript, checagem de tipos e testes em `devDependencies`; o que o runtime SSR exige em `dependencies`.
-- Para verificar, use os scripts do projeto e o preview do build. No starter, `npm run preview` roda o runtime local da Cloudflare. Rode servidores em segundo plano quando o agente permitir, confira o endereço real e encerre só os processos que você iniciou.
+- Para verificar, use os scripts do projeto e o preview do build. No starter, `npm run preview` roda o runtime local da Cloudflare. Rode servidores em segundo plano quando o agente permitir, e encerre só os processos que você iniciou. Use o endereço que o servidor imprimir: com a porta 4321 ocupada, o Astro passa para a seguinte, e a 4321 pode responder com outro site.
 - `astro build --timings` ajuda a investigar builds lentos. [CLI Astro](https://docs.astro.build/en/reference/cli-reference/) · [Astro com IA](https://docs.astro.build/en/guides/build-with-ai/)

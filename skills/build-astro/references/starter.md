@@ -32,10 +32,10 @@ Aguarde uma resposta e siga com ela, sem segunda rodada. O que continuar sem res
 
 ## Base
 
-- Use uma pasta vazia e dedicada, fora dos globs de outros apps do workspace. O script tolera só pastas do agente e do design (`.figma`, `.lighthouse`, `.claude`, `.agents`, `.codex`, `.cursor`, `.vscode`) e para com código 2 diante de qualquer outro arquivo: nesse caso, não escreva no caminho e peça outro.
+- Use uma pasta vazia e dedicada, fora dos globs de outros apps do workspace. O script tolera só um `.git` (repositório já criado para o site) e pastas do agente e do design (`.figma`, `.lighthouse`, `.claude`, `.agents`, `.codex`, `.cursor`, `.vscode`) e para com código 2 diante de qualquer outro arquivo: nesse caso, não escreva no caminho e peça outro.
 - Rode `node scripts/new-site.mjs <destino>`, com `--site-url <url>` se o domínio estiver confirmado. O script confere o Node pedido pelo starter, clona a branch padrão com `--depth 1`, registra o commit, remove o `.git` do starter, acrescenta `.figma/`, `.lighthouse/` e `.build-astro/` ao `.gitignore`, inicializa o Git quando o destino não estiver num repositório, grava o `.env` e instala com `npm ci`. O JSON de saída traz o `starterCommit`; o mesmo dado e as impressões dos arquivos a trocar ficam em `.build-astro/starter.json`, lido pelo `check-site.mjs`.
 - Códigos de saída: 2 destino ocupado, 3 clone falhou, 4 instalação falhou ou Node incompatível (o clone fica pronto; resolva e rode `npm ci`). Se o clone falhar, informe o erro e pare. Não recrie o starter de memória nem use outro template. Site sem template só sob pedido explícito: siga [Sem template](no-template.md).
-- Sem `--site-url`, o `.env` recebe `SITE_URL=http://localhost:4321`, porque o starter não roda `check` nem `build` sem a variável. Serve só para verificar: não publique esse build. Um `.env` já existente é mantido.
+- Sem `--site-url`, o `.env` recebe `SITE_URL=http://localhost:4321`, porque o starter não roda `check` nem `build` sem a variável. Serve só para verificar: não publique esse build.
 - Leia o `README.md` e o `AGENTS.md` do clone antes de editar. Preserve o gerenciador, o lockfile, os scripts, o Node exigido, o adapter e o modo de renderização.
 - Não faça commit do clone bruto. O primeiro commit fecha a fase de sistema (fase 4), com tokens aplicados e `check` e `build` passando.
 

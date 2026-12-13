@@ -149,8 +149,8 @@ Os scripts ficam em [`skills/build-astro/scripts`](skills/build-astro/scripts) e
 
 | Script | O que faz |
 | --- | --- |
-| [`new-site.mjs`](skills/build-astro/scripts/new-site.mjs) | Confere o destino (aceita `.figma/` e pastas do agente) e o Node, clona o starter, registra o commit em `.build-astro/starter.json`, remove o histórico do starter, protege `.figma/` no `.gitignore`, inicia o Git, grava o `.env` e instala com o lockfile. |
-| [`design-index.mjs`](skills/build-astro/scripts/design-index.mjs) | Lê uma exportação do Framelink (ZIP, pasta ou JSON), um `design.json` do figspec ou um JSON da API do Figma e gera um índice com frames, tokens por frequência, gradientes, valores próximos, componentes, estruturas repetidas e um esboço por frame. |
+| [`new-site.mjs`](skills/build-astro/scripts/new-site.mjs) | Confere o destino (aceita `.git`, `.figma/` e pastas do agente) e o Node, clona o starter, registra o commit em `.build-astro/starter.json`, remove o histórico do starter, protege `.figma/` no `.gitignore`, inicia o Git, grava o `.env` e instala com o lockfile. |
+| [`design-index.mjs`](skills/build-astro/scripts/design-index.mjs) | Lê uma exportação do Framelink ou do figspec (ZIP, pasta ou JSON) ou um JSON da API do Figma e gera um índice com frames, tokens por frequência, gradientes, valores próximos, componentes, estruturas repetidas e um esboço por frame, com textos completos e caminhos dos assets. |
 | [`check-site.mjs`](skills/build-astro/scripts/check-site.mjs) | Procura placeholders e imagens do starter que não foram trocados, TODOs, `<img>` sem otimização, valores soltos que deveriam ser tokens, assets e ícones sem uso e restos de exemplo ou da origem local na saída do build. |
 
 ```bash
@@ -171,7 +171,7 @@ Depois da entrega, a skill oferece uma auditoria opcional. Se você aceitar, ela
 | O Figma não abre ou pede login | Faça login no navegador ou no Figma Desktop e avise a skill. Sem acesso, envie capturas dos frames, tokens e assets. |
 | Não quero instalar o Framelink | Escolha **Negar a instalação**: a skill segue pela inspeção da interface ou pelas capturas que você enviar. |
 | O agente não controla o computador | Exporte o ZIP do Framelink e indique o caminho. Para o Lighthouse, a CLI dispensa controle da interface. |
-| `new-site.mjs` diz que o destino não está vazio | Só `.figma/` e pastas do agente são aceitas. Mova os outros arquivos ou escolha outra pasta. |
+| `new-site.mjs` diz que o destino não está vazio | Só `.git`, `.figma/` e pastas do agente são aceitos. Mova os outros arquivos ou escolha outra pasta. |
 | O clone do starter falha | Confira o acesso ao GitHub. A skill não recria o starter de memória. |
 | `new-site.mjs` termina com código 4 | O clone está pronto, mas a instalação falhou ou o Node é mais antigo que o exigido. Atualize o Node e rode `npm ci` na pasta do site. |
 | `npm run build` falha por `SITE_URL` | O `new-site.mjs` grava um `.env` com o domínio ou, sem ele, com a origem local só para verificar. Se o `.env` sumiu, recrie-o. Defina o domínio real antes de publicar. |

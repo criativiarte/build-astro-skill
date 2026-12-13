@@ -16,8 +16,8 @@ Para links de frame, comece pelo `node-id`. Para links de arquivo, liste os fram
 
 ## Ler a exportação
 
-- Rode `node scripts/design-index.mjs <zip|pasta|json> --out .figma/index`. O `index.md` traz frames e larguras, tokens por frequência (inclusive gradientes), valores próximos, componentes do Figma, estruturas repetidas e assets. Um ZIP é extraído ao lado dele; se a pasta extraída for mais antiga que o ZIP, o script para: apague-a ou exporte com outro nome. Os esboços em `frames/` trazem hierarquia, posição, Auto Layout e textos de cada frame.
-- Leia o índice uma vez e, por rota, só o esboço do frame em uso. Volte ao JSON bruto apenas para uma subárvore que faltar, pelo ID.
+- Rode `node scripts/design-index.mjs <zip|pasta|json> --out .figma/index`. O `index.md` traz frames e larguras, tokens por frequência (inclusive gradientes), valores próximos, componentes do Figma, estruturas repetidas e assets. Um ZIP é extraído ao lado dele; se a pasta extraída for mais antiga que o ZIP, o script para: apague-a ou exporte com outro nome. Os esboços em `frames/` trazem, por camada, hierarquia, posição, Auto Layout, cores, bordas, raios, o texto completo (⏎ marca quebra de linha) e o caminho do SVG ou da imagem exportada.
+- Leia o índice uma vez e, por rota, só o esboço do frame em uso. Copie textos e caminhos dele. Quando um ramo indicar camadas abaixo do limite de profundidade e você precisar das medidas, gere de novo com `--depth` maior (o padrão é 5). Volte ao JSON bruto apenas para o que o esboço não traz, pelo ID.
 - Use a captura do frame (`*.assets/node_*.png`) para conferir o visual. Ela tem a escala indicada no esboço: compare na largura lógica do frame, não na largura do PNG. Se o esboço disser que a captura falta, capture o frame ou peça só ela.
 
 ## Medir e inferir
