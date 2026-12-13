@@ -1,29 +1,34 @@
 #!/usr/bin/env node
-// Resume uma exportação do Figma (Framelink ZIP/pasta/JSON ou JSON no formato da REST API)
-// num índice compacto, para o agente não carregar o JSON bruto.
+// Resume uma exportação do Figma (Framelink ou figspec, em ZIP, pasta ou JSON, ou JSON no formato da
+// REST API) num índice compacto, para o agente não carregar o JSON bruto.
 // Uso: node design-index.mjs <export.zip|pasta|arquivo.json> [--out <pasta>] [--depth <n>]
 // Gera em --out (padrão: .figma/index):
 //   index.md       frames, viewports, tokens por frequência, valores próximos, componentes, padrões repetidos e assets
 //   tokens.json    os mesmos dados em formato de máquina
-//   frames/*.md    esboço de cada frame (hierarquia, medidas, Auto Layout e textos), para ler só a rota em uso
+//   frames/*.md    esboço de cada frame (hierarquia, medidas, Auto Layout, cores, textos completos e caminhos dos assets), para ler só a rota em uso
 
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, extname, isAbsolute, join, normalize, relative, resolve, sep } from "node:path";
 
 // ---------- argumentos ----------
 const argv = process.argv.slice(2);
 const opts = { input: null, out: ".figma/index", depth: 5 };
 for (let i = 0; i < argv.length; i++) {
-  if (argv[i] === "--out") opts.out = argv[++i];
-  else if (argv[i] === "--depth") opts.depth = Number(argv[++i]);
+  if (argv[i] === "--out") opts.out = valueOf(i++);
+  else if (argv[i] === "--depth") opts.depth = Number(valueOf(i++));
   else if (argv[i] === "-h" || argv[i] === "--help") usage(0);
-  else if (!opts.input) opts.input = argv[i];
+  else if (!opts.input && !argv[i].startsWith("--")) opts.input = argv[i];
   else usage(1);
 }
 if (!opts.input) usage(1);
 if (!Number.isInteger(opts.depth) || opts.depth < 1) fail("--depth precisa ser um inteiro maior que zero.");
 
+function valueOf(i) {
+  const value = argv[i + 1];
+  if (value === undefined || value.startsWith("--")) fail(`${argv[i]} precisa de um valor.`);
+  return value;
+}
 function usage(code) {
   console.log("Uso: node design-index.mjs <export.zip|pasta|arquivo.json> [--out <pasta>] [--depth <n>]");
   process.exit(code);
@@ -121,6 +126,7 @@ function oklab({ r, g, b }) {
 }
 const slug = (s) =>
   String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "frame";
+const cell = (s) => String(s).replace(/\s+/g, " ").replaceAll("|", "\\|");
 const clip = (s, n = 90) => {
   const t = String(s).replace(/\s+/g, " ").trim();
   return t.length > n ? `${t.slice(0, n - 1)}…` : t;
@@ -156,7 +162,17 @@ const patterns = new Counter();
 const frames = [];
 const assets = { frameImages: {}, svgCount: 0, imageFillCount: 0, folders: new Set() };
 const sources = [];
+const svgPaths = new Map();
+const fillPaths = new Map();
+const labels = new Set();
 const VECTORISH = new Set(["VECTOR", "BOOLEAN_OPERATION", "STAR", "LINE", "ELLIPSE", "POLYGON", "REGULAR_POLYGON"]);
+
+// Raios do nó: um valor quando os quatro cantos são iguais, quatro quando diferem.
+function cornersOf(node) {
+  if (typeof node.cornerRadius === "number") return [px(node.cornerRadius)];
+  const all = (node.rectangleCornerRadii ?? []).map(px);
+  return new Set(all).size === 1 ? [all[0]] : all;
+}
 
 function walkTokens(node, frameName, ctx) {
   if (!node || node.visible === false) return;
@@ -194,7 +210,7 @@ function walkTokens(node, frameName, ctx) {
       if (typeof v === "number" && v > 0) spacing.add(px(v), frameName, { value: px(v) });
     }
   }
-  if (typeof node.cornerRadius === "number" && node.cornerRadius > 0) radii.add(px(node.cornerRadius), frameName, { value: px(node.cornerRadius) });
+  for (const r of new Set(cornersOf(node))) if (r > 0) radii.add(r, frameName, { value: r });
   for (const e of node.effects ?? []) {
     if (e.visible === false) continue;
     if (e.type === "DROP_SHADOW" || e.type === "INNER_SHADOW") {
@@ -224,45 +240,104 @@ function outline(node, origin, depth, lines, indent = "") {
   }
   if (node.type === "TEXT") {
     const s = node.style ?? {};
-    parts.push(`${s.fontFamily ?? "?"} ${s.fontWeight ?? ""} ${px(s.fontSize)}/${s.lineHeightPx ? px(s.lineHeightPx) : "auto"}${s.textCase && s.textCase !== "ORIGINAL" ? ` ${s.textCase.toLowerCase()}` : ""} “${clip(node.characters ?? "")}”`);
+    parts.push(`${s.fontFamily ?? "?"} ${s.fontWeight ?? ""} ${px(s.fontSize)}/${s.lineHeightPx ? px(s.lineHeightPx) : "auto"}${s.letterSpacing ? ` ls ${px(s.letterSpacing)}` : ""}${s.textCase && s.textCase !== "ORIGINAL" ? ` ${s.textCase.toLowerCase()}` : ""} ${quote(node.characters ?? "")}`);
   }
   const fill = (node.fills ?? []).find((p) => p.visible !== false);
-  if (fill?.type === "SOLID" && node.type !== "TEXT") parts.push(`bg ${colorHex(fill.color, fill.opacity ?? 1)}`);
-  if (fill?.type === "IMAGE") parts.push(`imagem ${fill.imageRef ?? ""}`.trim());
+  if (fill?.type === "SOLID" && fill.color) parts.push(`${node.type === "TEXT" ? "cor" : "bg"} ${colorHex(fill.color, fill.opacity ?? 1)}`);
+  const stroke = (node.strokes ?? []).find((p) => p.visible !== false && p.type === "SOLID" && p.color);
+  if (stroke) parts.push(`borda ${px(node.strokeWeight ?? 1)} ${colorHex(stroke.color, stroke.opacity ?? 1)}`);
+  parts.push(...assetsOf(node));
   if (fill?.type?.startsWith("GRADIENT_")) parts.push(`gradiente ${fill.type.slice(9).toLowerCase()}`);
-  if (typeof node.cornerRadius === "number" && node.cornerRadius > 0) parts.push(`r ${px(node.cornerRadius)}`);
+  const corners = cornersOf(node);
+  if (corners.some((r) => r > 0)) parts.push(`r ${corners.join("/")}`);
   if (node.type === "INSTANCE") parts.push("instância");
   lines.push(parts.join(" · "));
-  if (depth <= 0 || VECTORISH.has(node.type)) {
-    const texts = [];
-    collectTexts(node, texts);
-    if (texts.length && node.type !== "TEXT") lines.push(`${indent}  textos: ${texts.slice(0, 6).map((t) => `“${clip(t, 40)}”`).join(", ")}${texts.length > 6 ? ` (+${texts.length - 6})` : ""}`);
+  // Um nó exportado como SVG já é o asset: as formas internas não interessam.
+  if (VECTORISH.has(node.type) || svgPaths.has(node.id)) return;
+  if (depth <= 0) {
+    const cut = { layers: 0, texts: [], assets: [] };
+    for (const child of node.children ?? []) collectCut(child, cut);
+    if (cut.layers) {
+      lines.push(`${indent}  … ${cut.layers} camada(s) abaixo do limite de profundidade (gere de novo com --depth maior para ver medidas)`);
+      for (const t of cut.texts) lines.push(`${indent}    texto: ${quote(t)}`);
+      for (const a of new Set(cut.assets)) lines.push(`${indent}    ${a}`);
+    }
     return;
   }
   for (const child of node.children ?? []) outline(child, origin, depth - 1, lines, `${indent}  `);
 }
-function collectTexts(node, out) {
+function collectCut(node, cut) {
   if (!node || node.visible === false) return;
-  if (node.type === "TEXT" && node.characters) out.push(node.characters);
-  for (const c of node.children ?? []) collectTexts(c, out);
+  cut.layers++;
+  if (node.type === "TEXT" && node.characters) cut.texts.push(node.characters);
+  cut.assets.push(...assetsOf(node));
+  if (!svgPaths.has(node.id)) for (const c of node.children ?? []) collectCut(c, cut);
+}
+// Texto inteiro: é o conteúdo do site, e cortá-lo obrigaria a abrir o JSON bruto. ⏎ marca quebra de linha.
+const quote = (s) => `“${String(s).trim().replace(/\r\n|[\r\n\u2028]/g, " ⏎ ")}”`;
+function assetsOf(node) {
+  const out = [];
+  if (svgPaths.has(node.id)) out.push(`svg ${svgPaths.get(node.id)}`);
+  for (const p of node.fills ?? []) {
+    if (p.type === "IMAGE" && p.visible !== false) out.push(`imagem ${fillPaths.get(p.imageRef) ?? `${p.imageRef ?? "?"} (arquivo não exportado)`}`);
+  }
+  return out;
+}
+
+// O design.json do figspec tem formato próprio (meta, frame, root). Converte para o formato de nós do Figma.
+function cssColor(css) {
+  const hex = /^#([0-9a-f]{6})$/i.exec(css ?? "");
+  if (hex) return { r: parseInt(hex[1].slice(0, 2), 16) / 255, g: parseInt(hex[1].slice(2, 4), 16) / 255, b: parseInt(hex[1].slice(4), 16) / 255, a: 1 };
+  const rgba = /^rgba?\(([^)]+)\)$/i.exec(css ?? "");
+  if (!rgba) return null;
+  const [r, g, b, a = 1] = rgba[1].split(",").map(Number);
+  return { r: r / 255, g: g / 255, b: b / 255, a };
+}
+const cssPaint = (css) => {
+  const color = cssColor(css);
+  return color ? [{ type: "SOLID", color }] : [];
+};
+function fromFigspec(n, dir) {
+  if (n.icon) svgPaths.set(n.id, relp(join(dir, n.icon)));
+  const f = n.font ?? {};
+  const [top, right, bottom, left] = n.layout?.padding ?? [];
+  return {
+    id: n.id,
+    name: n.name,
+    type: n.type,
+    absoluteBoundingBox: n.bbox,
+    characters: n.text,
+    style: n.font ? { fontFamily: f.family, fontWeight: f.weight, fontSize: f.size, lineHeightPx: f.lineHeight, letterSpacing: f.letterSpacing } : undefined,
+    fills: n.type === "TEXT" ? cssPaint(n.color) : (n.fills ?? []).flatMap(cssPaint),
+    strokes: (n.strokes ?? []).flatMap((s) => cssPaint(s.color)),
+    strokeWeight: n.strokes?.[0]?.weight,
+    ...(Array.isArray(n.radius) ? { rectangleCornerRadii: n.radius } : { cornerRadius: n.radius }),
+    effects: (n.effects ?? []).map((e) => ({ type: e.type, color: cssColor(e.color), offset: { x: e.x, y: e.y }, radius: e.blur, spread: e.spread })),
+    layoutMode: n.layout?.mode,
+    itemSpacing: n.layout?.gap,
+    paddingTop: top,
+    paddingRight: right,
+    paddingBottom: bottom,
+    paddingLeft: left,
+    children: (n.children ?? []).map((c) => fromFigspec(c, dir)),
+  };
 }
 
 function rootsOf(json) {
   const fl = json.framelinkExport;
   if (json.nodes && typeof json.nodes === "object") {
     const ids = fl?.rootNodeIds ?? Object.keys(json.nodes);
-    return ids.map((id) => ({ node: json.nodes[id]?.document, ctx: json.nodes[id] ?? {} })).filter((r) => r.node);
+    return ids.filter((id) => json.nodes[id]?.document).flatMap((id) => expand(json.nodes[id].document, json.nodes[id]));
   }
   const doc = json.document ?? (json.type ? json : null);
   if (!doc) return [];
-  const ctx = { components: json.components, componentSets: json.componentSets, styles: json.styles };
-  const out = [];
-  const visit = (n) => {
-    if (["DOCUMENT", "CANVAS", "SECTION"].includes(n.type)) (n.children ?? []).forEach(visit);
-    else out.push({ node: n, ctx });
-  };
-  visit(doc);
-  return out;
+  return expand(doc, { components: json.components, componentSets: json.componentSets, styles: json.styles });
+}
+// Páginas e seções do Figma só agrupam: os frames são os filhos delas.
+function expand(node, ctx) {
+  if (node.visible === false) return [];
+  if (["DOCUMENT", "CANVAS", "SECTION"].includes(node.type)) return (node.children ?? []).flatMap((c) => expand(c, ctx));
+  return [{ node, ctx }];
 }
 
 for (const file of jsonFiles) {
@@ -272,18 +347,32 @@ for (const file of jsonFiles) {
   } catch {
     continue;
   }
+  const isFigspec = Boolean(json.root?.bbox && json.frame);
+  if (isFigspec) {
+    const dir = dirname(file);
+    const root = fromFigspec(json.root, dir);
+    const shot = readdirSync(dir).find((n) => /^screenshot(@[\d.]+x)?\.png$/i.test(n));
+    if (shot) assets.frameImages[root.id] = { path: relp(join(dir, shot)), scale: Number(/@([\d.]+)x/.exec(shot)?.[1] ?? 1), exists: true };
+    assets.folders.add(relp(dir));
+    assets.svgCount = svgPaths.size;
+    json = { document: root, name: json.meta?.fileName };
+  }
   const isFramelink = Boolean(json.framelinkExport);
   const looksFigma = isFramelink || json.document || json.nodes || (json.type && json.children);
   if (!looksFigma) continue;
   const fl = json.framelinkExport ?? {};
-  sources.push({ file: relp(file), kind: isFramelink ? "framelink" : "figma-json", page: fl.pageName ?? null, exportedAt: fl.exportedAt ?? null, errors: fl.errors?.length ?? 0 });
+  sources.push({ file: relp(file), kind: isFigspec ? "figspec" : isFramelink ? "framelink" : "figma-json", page: fl.pageName ?? null, exportedAt: fl.exportedAt ?? null, errors: fl.errors?.length ?? 0 });
   for (const [id, a] of Object.entries(fl.assets ?? {})) {
     if (a.image) {
       const full = join(dirname(file), a.image);
       assets.frameImages[id] = { path: relp(full), scale: a.imageScale ?? null, exists: existsSync(full) };
     }
-    if (a.svg) assets.svgCount++;
+    if (a.svg) {
+      assets.svgCount++;
+      svgPaths.set(id, relp(join(dirname(file), a.svg)));
+    }
   }
+  for (const [ref, path] of Object.entries(fl.imageFills ?? {})) fillPaths.set(ref, relp(join(dirname(file), path)));
   assets.imageFillCount += Object.keys(fl.imageFills ?? {}).length;
   if (fl.assetsFolder) assets.folders.add(relp(join(dirname(file), fl.assetsFolder)));
 
@@ -291,12 +380,16 @@ for (const file of jsonFiles) {
     const bb = node.absoluteBoundingBox ?? { x: 0, y: 0, width: null, height: null };
     const name = node.name ?? node.id;
     const fileName = `${slug(name)}-${slug(node.id)}.md`;
-    const lines = [`# ${name} (${node.id})`, "", `Fonte: ${relp(file)} · ${px(bb.width)}×${px(bb.height)}`, ""];
+    const lines = [`# ${clip(name)} (${node.id})`, "", `Fonte: ${relp(file)} · ${px(bb.width)}×${px(bb.height)}`, ""];
     const shot = assets.frameImages[node.id];
     if (shot) lines.push(`Captura: ${shot.path} (escala ${shot.scale ?? "?"}; compare na largura lógica ${px(bb.width)})${shot.exists ? "" : " · arquivo ausente no pacote"}`, "");
     else lines.push("Captura: nenhuma no pacote; peça ou capture o frame para a comparação visual.", "");
     outline(node, bb, opts.depth, lines);
-    walkTokens(node, name, ctx);
+    // Desktop e mobile costumam ter o mesmo nome: a largura (e, se preciso, o ID) separa as contagens.
+    let label = `${clip(name, 40)} (${px(bb.width) ?? "?"})`;
+    if (labels.has(label)) label = `${label} ${node.id}`;
+    labels.add(label);
+    walkTokens(node, label, ctx);
     const sections = (node.children ?? [])
       .filter((c) => c.visible !== false)
       .map((c) => `${clip(c.name, 28)} (${c.absoluteBoundingBox ? px(c.absoluteBoundingBox.height) : "?"})`);
@@ -304,7 +397,7 @@ for (const file of jsonFiles) {
   }
 }
 
-if (!frames.length) fail(`nenhum JSON no formato do Figma/Framelink encontrado em ${relp(input) || input}`);
+if (!frames.length) fail(`nenhum JSON do Framelink, do figspec ou da API do Figma encontrado em ${relp(input) || input}`);
 
 // ---------- valores próximos ----------
 // Mesma regra da fidelidade crítica (references/design.md): diferença de até 1 px, ou de até 2 px
@@ -357,12 +450,18 @@ const near = {
 };
 
 // ---------- saída ----------
+// Apaga só os esboços que uma execução anterior gerou, para não sobrar frame que saiu do pacote.
+try {
+  for (const f of JSON.parse(readFileSync(join(outDir, "tokens.json"), "utf8")).frames) {
+    if (/^frames\/[a-z0-9-]+\.md$/.test(f.file)) rmSync(join(outDir, f.file), { force: true });
+  }
+} catch {}
 mkdirSync(join(outDir, "frames"), { recursive: true });
 for (const f of frames) writeFileSync(join(outDir, f.file), `${f.lines.join("\n")}\n`);
 
 const widths = [...new Set(frames.map((f) => f.width).filter(Boolean))].sort((a, b) => b - a);
 const frameList = (s) => [...s].slice(0, 4).join(", ") + (s.size > 4 ? ` +${s.size - 4}` : "");
-const table = (head, rows) => (rows.length ? [`| ${head.join(" | ")} |`, `| ${head.map(() => "---").join(" | ")} |`, ...rows.map((r) => `| ${r.join(" | ")} |`)].join("\n") : "_nenhum_");
+const table = (head, rows) => (rows.length ? [`| ${head.join(" | ")} |`, `| ${head.map(() => "---").join(" | ")} |`, ...rows.map((r) => `| ${r.map(cell).join(" | ")} |`)].join("\n") : "_nenhum_");
 
 const md = [
   "# Índice do design",
