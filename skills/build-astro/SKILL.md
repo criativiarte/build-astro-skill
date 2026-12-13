@@ -23,14 +23,14 @@ Funciona em qualquer agente compatível com `SKILL.md`. Use o recurso equivalent
 
 - **Criar:** a skill chamada com `start` (por exemplo `$build-astro start` ou `/build-astro start`) ou um pedido de site novo. Siga as fases abaixo.
 - **Alterar:** implemente só o recorte pedido num projeto existente. Leia [Projetos existentes](references/existing-project.md) e use as fases 3 a 6, a 7 se o escopo tocar conteúdo editável, e a 9 e a 10, tudo limitado ao escopo. Preserve versões, arquitetura, contratos e composição fora do escopo. Feche com um commit local do recorte, conforme [Git](references/git.md).
-- **Revisar:** só diagnóstico ou comparação. Devolva achados com evidência, sem editar, instalar, inicializar Git nem fazer commits. Se também pedirem correções, use o modo Alterar para elas.
+- **Revisar:** só diagnóstico ou comparação, com [Projetos existentes](references/existing-project.md), a fase 3 e as partes visuais e de acessibilidade do [checklist](references/quality-checklist.md). Devolva achados com evidência, sem criar nem editar arquivos no projeto (gere o índice do design numa pasta temporária), instalar, inicializar Git nem fazer commits. Se também pedirem correções, use o modo Alterar para elas.
 
 ## Fases de um site novo
 
 Cada fase lê só a referência indicada. O primeiro commit local fecha a fase 4; depois, um por fase concluída e verificada ([Git](references/git.md)).
 
 1. **Intake.** Envie uma única mensagem com os dados que o starter precisa, conforme [Intake](references/starter.md#intake), mostrando o que já veio no pedido. Sem link do Figma nem pacote, ele é o primeiro item e o único que bloqueia. Aguarde uma resposta; o que ela não cobrir vira pendência, sem nova rodada. Se o pedido já trouxer o design e os dados, pule a pergunta.
-2. **Base.** Rode `node scripts/new-site.mjs <destino>` (com `--site-url` se o domínio estiver confirmado) numa pasta vazia; pastas do agente e `.figma/` são toleradas. Leia o `README.md` e o `AGENTS.md` do starter clonado: eles são a fonte dos contratos e prevalecem sobre esta skill. Detalhes em [Starter](references/starter.md#base).
+2. **Base.** Rode `node scripts/new-site.mjs <destino>` (com `--site-url` se o domínio estiver confirmado) numa pasta vazia; `.git`, `.figma/` e pastas do agente são tolerados. Leia o `README.md` e o `AGENTS.md` do starter clonado: eles são a fonte dos contratos e prevalecem sobre esta skill. Detalhes em [Starter](references/starter.md#base).
 3. **Design.** Obtenha o design com a fonte mais barata disponível ([Design](references/design.md#obter-o-design)). Com uma exportação, rode `node scripts/design-index.mjs <pacote> --out .figma/index` e trabalhe pelo `index.md` e pelos esboços de `frames/`. Não carregue o JSON bruto.
 4. **Sistema.** Antes de criar páginas, defina os tokens e o mapa de componentes, aplicando a [fidelidade crítica](references/design.md#fidelidade-crítica). Atualize o `@theme`, as fontes, o `--container-site` e as classes de título e botão do starter. Não crie escalas paralelas.
 5. **Estrutura.** Adapte `Layout`, `Header`, `Footer` e os componentes compartilhados do mapa. Valide em desktop e mobile antes de seguir.

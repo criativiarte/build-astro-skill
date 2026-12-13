@@ -1,0 +1,13 @@
+{
+  "meta": { "tool": "figspec-plugin", "version": "0.1.0", "fileKey": "", "nodeId": "5:1", "fileName": "Site Teste", "generatedAt": "2026-12-12T00:00:00Z" },
+  "frame": { "width": 390, "height": 600 },
+  "root": {
+    "id": "5:1", "name": "Contato | Mobile", "type": "FRAME", "bbox": { "x": 0, "y": 0, "width": 390, "height": 600 }, "fills": ["#ffffff"],
+    "layout": { "mode": "VERTICAL", "gap": 24, "padding": [40, 20, 40, 20] },
+    "children": [
+      { "id": "5:2", "name": "Texto", "type": "TEXT", "bbox": { "x": 20, "y": 40, "width": 350, "height": 72 }, "text": "Conte o que você precisa e respondemos em até um dia útil, com prazo, escopo e valor do projeto.\nSem compromisso.", "color": "#1a1a1a", "font": { "family": "Inter", "weight": 400, "size": 16, "lineHeight": 24 } },
+      { "id": "5:3", "name": "Card", "type": "FRAME", "bbox": { "x": 20, "y": 136, "width": 350, "height": 120 }, "fills": ["rgba(0, 0, 0, 0.04)"], "radius": [16, 16, 0, 0], "strokes": [{ "color": "#d9d9d9", "weight": 1 }],
+        "children": [{ "id": "5:4", "name": "Seta", "type": "VECTOR", "bbox": { "x": 40, "y": 156, "width": 24, "height": 24 }, "icon": "icons/seta.svg" }] }
+    ]
+  }
+}

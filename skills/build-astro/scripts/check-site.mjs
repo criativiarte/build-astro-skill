@@ -13,6 +13,11 @@ import { basename, extname, join, relative, resolve } from "node:path";
 
 const args = process.argv.slice(2);
 const asJson = args.includes("--json");
+const unknown = args.find((a) => a.startsWith("--") && a !== "--json");
+if (unknown) {
+  console.error(`check-site: argumento inesperado: ${unknown}\nUso: node check-site.mjs [raiz do projeto] [--json]`);
+  process.exit(2);
+}
 const root = resolve(args.find((a) => !a.startsWith("--")) ?? ".");
 if (!existsSync(join(root, "package.json"))) {
   console.error(`check-site: package.json não encontrado em ${root}`);
@@ -45,7 +50,8 @@ const srcFiles = projectFiles.filter((f) => rel(f).startsWith("src/"));
 const findings = { placeholders: [], starterFiles: [], rawImg: [], publicImages: [], looseValues: [], unusedAssets: [], unusedIconSets: [], dist: [] };
 
 // 1. Placeholders do starter, dados de exemplo e pendências no código
-const TODO = /\b(TODO|FIXME)\b/;
+// Só em comentário ou seguido de ":" ou "(": "TODO" em maiúsculas também é palavra do português.
+const TODO = /(?:\/\/|\/\*|<!--|^\s*[*#]).*\b(TODO|FIXME)\b|\b(TODO|FIXME)[:(]/;
 const PLACEHOLDERS = [
   /seu-dominio/i,
   /astro-starter/i,
@@ -102,11 +108,10 @@ for (const file of srcFiles.filter((f) => extname(f) === ".astro")) {
   const text = read(file).replace(/<style[\s\S]*?<\/style>/g, (m) => m.replace(/[^\n]/g, " "));
   const counts = { hex: 0, arbitrary: 0 };
   for (const line of text.split(/\r?\n/)) {
-    if (/class(:list)?=|style=/.test(line)) {
-      // Um valor como bg-[#fff] conta uma vez, como arbitrário.
-      counts.arbitrary += (line.match(/-\[[^\]]+\]/g) ?? []).length;
-      counts.hex += (line.replace(/-\[[^\]]*\]/g, "").match(/#[0-9a-f]{3,8}\b/gi) ?? []).length;
-    }
+    // Vale para qualquer linha, porque class:list costuma ocupar várias. bg-[#fff] conta uma vez.
+    // Variantes como data-[state=open]: ou max-[40rem]: não são valores de estilo.
+    counts.arbitrary += (line.match(/[a-z]-\[[^\]]+\](?!:)/g) ?? []).length;
+    if (/class(:list)?=|style=/.test(line)) counts.hex += (line.replace(/-\[[^\]]*\]/g, "").match(/#[0-9a-f]{3,8}\b/gi) ?? []).length;
   }
   if (counts.hex + counts.arbitrary >= 3) findings.looseValues.push(`${rel(file)}: ${counts.hex} cor(es) hex, ${counts.arbitrary} valor(es) arbitrário(s)`);
 }

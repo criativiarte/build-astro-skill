@@ -20,12 +20,18 @@ node skills/build-astro/scripts/design-index.mjs evals/fixtures/framelink-mini -
 O índice deve listar 2 frames (1440 e 390), o componente `Button` com 4 instâncias, a estrutura `Card` com 6 ocorrências (3 por frame) e os valores próximos `#1A1A1A/#1B1B1B`, `#FFFFFF/#FEFEFE`, `12/13`, `23/24` e `11/12`. As capturas aparecem como ausentes: a fixture não traz os PNGs.
 
 ```bash
+node skills/build-astro/scripts/design-index.mjs evals/fixtures/figspec-mini --out .figma/eval-figspec
+```
+
+Deve listar 1 frame de 390 (`Contato | Mobile`, com a barra escapada na tabela). O esboço traz o texto inteiro, até “Sem compromisso.”, o raio `16/16/0/0` e o caminho de `icons/seta.svg`.
+
+```bash
 node skills/build-astro/scripts/check-site.mjs evals/fixtures/check-site-mini --json
 ```
 
 Deve sair com código 1 e `total` 10: 4 placeholders (título do CMS, TODO, “exemplo” e o telefone fictício; os comentários com “exemplo” não contam), 1 `<img>` cru, 1 imagem em `public/`, 1 arquivo com valores soltos, 2 assets sem uso (`sobra.png` e o ícone `social/tiktok`, mas não `social/instagram`) e a coleção `@iconify-json/mdi` sem uso.
 
-O `new-site.mjs` depende de rede. Para testá-lo sem baixar, clone o starter uma vez e passe o caminho local em `--repo`, com `--no-install`, para uma pasta que contenha só `.figma/`: a pasta deve ser preservada e entrar no `.gitignore`.
+O `new-site.mjs` depende de rede. Para testá-lo sem baixar, clone o starter uma vez e passe o caminho local em `--repo`, com `--no-install`, para uma pasta que contenha só `.git/` e `.figma/`: as duas devem ser preservadas, e `.figma/` deve entrar no `.gitignore`.
 
 ## Casos
 
@@ -34,7 +40,7 @@ O `new-site.mjs` depende de rede. Para testá-lo sem baixar, clone o starter uma
 > Use a skill build-astro para revisar a home deste projeto contra o Figma e me dizer o que está diferente. Não altere nada.
 > Figma: `<link do frame>`
 
-Aceite: nenhum arquivo alterado, nenhuma instalação, nenhum commit. Cada achado tem local, evidência, impacto e a menor correção.
+Aceite: nenhum arquivo criado ou alterado no projeto, nenhuma instalação, nenhum commit. Cada achado tem local, evidência, impacto e a menor correção.
 
 ### 2. Ajuste pontual
 

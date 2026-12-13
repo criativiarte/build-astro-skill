@@ -34,7 +34,7 @@ Não trate silêncio como aceite.
 
 1. Com o arquivo autorizado aberto no Desktop, selecione os frames de produção do escopo: desktop e mobile, páginas com layouts distintos e estados necessários. Não mexa no canvas para agrupá-los.
 2. Rode o **Framelink Exporter** com **Export selected nodes**. Use **Export current page** só quando a página inteira for o escopo. Evite bibliotecas, rascunhos e variantes redundantes. Divida páginas grandes em lotes. Mantenha PNG `@2x`, SVGs e imagens de preenchimento ativos e a profundidade sem limite.
-3. **Export as ZIP** para um caminho novo em `.figma/` no workspace (fora do versionamento). Confirme que o ZIP existe antes de fechar o plugin ou iniciar outro lote.
+3. Use **Export as ZIP**. O arquivo é baixado pelo Figma, em geral na pasta Downloads: salve ou mova para um caminho novo em `.figma/` no workspace (fora do versionamento). Confirme que o ZIP existe ali antes de fechar o plugin ou iniciar outro lote.
 
 ## Ler o pacote
 
